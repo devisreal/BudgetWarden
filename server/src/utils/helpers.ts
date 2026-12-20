@@ -28,7 +28,7 @@ export function generateSlug(text: string): string {
 // Is this username or email already taken?
 export async function checkExistingUser(
   username: string,
-  email: string
+  email: string,
 ): Promise<boolean> {
   try {
     const query = `
@@ -59,6 +59,22 @@ export function isInThePast(dateText: string): boolean {
   return new Date(dateText) < today;
 }
 
+// Checks an amount of money. Gives back the message to show, or empty text if it is fine.
+// We can't use "if (!amount)" here, because JavaScript treats 0 as empty too, and 0 is
+// a real amount (a free trial, for example).
+function checkMoney(amount: number | string, label: string): string {
+  if (amount === undefined || amount === null || amount === "") {
+    return `${label} is required`;
+  }
+  if (!Number.isFinite(Number(amount))) {
+    return `${label} must be a number`;
+  }
+  if (Number(amount) < 0) {
+    return `${label} must be positive`;
+  }
+  return "";
+}
+
 // The validate functions check a form and collect every problem they find, so the
 // client can show all the messages at once instead of one at a time
 export function validateBillsForm(data: BillForm): ValidationResult {
@@ -73,9 +89,10 @@ export function validateBillsForm(data: BillForm): ValidationResult {
     formIsValid = false;
     errors["category_id"] = "Category is required";
   }
-  if (!data.amount) {
+  const amountProblem = checkMoney(data.amount, "Amount");
+  if (amountProblem) {
     formIsValid = false;
-    errors["amount"] = "Amount is required";
+    errors["amount"] = amountProblem;
   }
   if (!data.due_date) {
     formIsValid = false;
@@ -116,16 +133,17 @@ export function validateUserForm(data: ProfileForm): ValidationResult {
     formIsValid = false;
     errors["currency"] = "Currency is required";
   }
-  if (!data.income) {
+  const incomeProblem = checkMoney(data.income, "Income");
+  if (incomeProblem) {
     formIsValid = false;
-    errors["income"] = "Income is required";
+    errors["income"] = incomeProblem;
   }
 
   return { formIsValid, data, errors };
 }
 
 export function validateSubscriptionsForm(
-  data: SubscriptionForm
+  data: SubscriptionForm,
 ): ValidationResult {
   let formIsValid = true;
   const errors: FormErrors = {};
@@ -138,13 +156,14 @@ export function validateSubscriptionsForm(
     formIsValid = false;
     errors["category_id"] = "Category is required";
   }
-  if (!data.cost) {
+  const costProblem = checkMoney(data.cost, "Cost");
+  if (costProblem) {
     formIsValid = false;
-    errors["cost"] = "Cost is required";
+    errors["cost"] = costProblem;
   }
   if (!data.billing_cycle) {
     formIsValid = false;
-    errors["billing_cycle"] = "Cost is required";
+    errors["billing_cycle"] = "Billing cycle is required";
   }
   if (!data.renewal_date) {
     formIsValid = false;
@@ -172,9 +191,10 @@ export function validateBudgetsForm(data: BudgetForm): ValidationResult {
     formIsValid = false;
     errors["category_id"] = "Category is required";
   }
-  if (!data.amount) {
+  const amountProblem = checkMoney(data.amount, "Amount");
+  if (amountProblem) {
     formIsValid = false;
-    errors["amount"] = "Amount is required";
+    errors["amount"] = amountProblem;
   }
 
   return { formIsValid, data, errors };

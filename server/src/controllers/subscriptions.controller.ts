@@ -12,7 +12,7 @@ import type { Subscription, SubscriptionForm } from "../types/domain.js";
 // straight into the SQL text, because that would let people run their own SQL.
 export async function getUserSubscriptionsController(
   req: Request,
-  res: Response
+  res: Response,
 ) {
   const user = req.token;
   try {
@@ -22,7 +22,7 @@ export async function getUserSubscriptionsController(
     res.send(subscriptions);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ message: "Can't fetch bills" });
+    res.status(500).json({ message: "Can't fetch subscriptions" });
   }
 }
 
@@ -59,7 +59,7 @@ export async function addSubscriptionController(req: Request, res: Response) {
   try {
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -111,7 +111,7 @@ export async function addSubscriptionController(req: Request, res: Response) {
 // edit a subscription that belongs to someone else
 export async function updateSubscriptionController(
   req: Request,
-  res: Response
+  res: Response,
 ) {
   const subscriptionSlug = req.params.slug;
   const userId = req.token.id;
@@ -134,11 +134,11 @@ export async function updateSubscriptionController(
   try {
     const subscriptionCheck = await pool.query(
       "SELECT * FROM subscriptions WHERE slug = $1 AND user_id = $2",
-      [subscriptionSlug, userId]
+      [subscriptionSlug, userId],
     );
 
     if (subscriptionCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Subscription not found" });
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
     if (subscriptionCheck.rows[0].name !== name) {
@@ -148,7 +148,7 @@ export async function updateSubscriptionController(
 
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -194,43 +194,43 @@ export async function updateSubscriptionController(
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Subscription not found" });
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
     res.json({
       success: true,
-      bill: result.rows[0],
+      subscription: result.rows[0],
       message: `Subscription '${result.rows[0].name}' edited !`,
     });
   } catch (error) {
     console.error("Error updating subscription:", error);
-    res.status(500).json({ error: "Failed to update subscription" });
+    res.status(500).json({ message: "Failed to update subscription" });
   }
 }
 
 // Deletes a subscription, but only if it belongs to the logged in user
 export async function deleteSubscriptionController(
   req: Request,
-  res: Response
+  res: Response,
 ) {
   const subscriptionSlug = req.params.slug;
   const userId = req.token.id;
 
   try {
-    const billCheck = await pool.query(
+    const subscriptionCheck = await pool.query(
       "SELECT * FROM subscriptions WHERE slug = $1 AND user_id = $2",
-      [subscriptionSlug, userId]
+      [subscriptionSlug, userId],
     );
 
-    if (billCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Subscription not found" });
+    if (subscriptionCheck.rows.length === 0) {
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
     const sql = `DELETE FROM subscriptions WHERE subscriptions.slug = $1 and user_id = $2`;
-    const result = await pool.query(sql, [subscriptionSlug, userId]);
+    await pool.query(sql, [subscriptionSlug, userId]);
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting subscriptions:", error);
-    res.status(500).json({ error: "Failed to delete subscriptions" });
+    res.status(500).json({ message: "Failed to delete subscription" });
   }
 }

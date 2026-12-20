@@ -1,6 +1,7 @@
+// This has to be the first import, so that it runs before the files that use the settings
+import "./utils/check-settings.js";
 import express from "express";
 import cors from "cors";
-import "dotenv/config";
 
 import authRoutes from "./routes/auth.routes.js";
 import categoriesRoutes from "./routes/categories.routes.js";
@@ -29,7 +30,7 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-  })
+  }),
 );
 
 const PORT = process.env.PORT || 5050;

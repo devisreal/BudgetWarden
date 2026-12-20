@@ -67,13 +67,11 @@ export async function registerController(req: Request, res: Response) {
     res.status(201).json({
       success: true,
       authToken: token,
-      message: "Account created successfully!, login to continue",
+      message: "Account created successfully!",
     });
   } catch (error) {
     console.error(error);
-    res
-      .status(500)
-      .json({ message: `Couldn't create new user: ${error.message}` });
+    res.status(500).json({ message: "Couldn't create new user" });
   } finally {
     // Always give the connection back to the pool, even when something went wrong
     client.release();
@@ -106,9 +104,12 @@ export async function loginController(req: Request, res: Response) {
     // that was typed in and checks that the two match
     const result = await bcrypt.compare(data.password, user.password);
     if (!result) {
-      return res
-        .status(403)
-        .json({ message: "Username/Password combination is incorrect" });
+      // The same message as for an unknown email, so that nobody can use the login
+      // page to find out who has an account
+      return res.status(403).json({
+        success: false,
+        message: "Invalid email or password",
+      });
     }
 
     const payload: TokenPayload = {
@@ -173,7 +174,7 @@ export async function editProfileController(req: Request, res: Response) {
     ]);
 
     if (userCheck.rows.length === 0) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ message: "User not found" });
     }
 
     if (userCheck.rows[0].username !== username) {
@@ -219,16 +220,16 @@ export async function editProfileController(req: Request, res: Response) {
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ message: "User not found" });
     }
 
     res.json({
       success: true,
-      bill: result.rows[0],
+      user: result.rows[0],
       message: `User '${result.rows[0].username}' edited !`,
     });
   } catch (error) {
     console.error("Error updating user:", error);
-    res.status(500).json({ error: "Failed to update user" });
+    res.status(500).json({ message: "Failed to update user" });
   }
 }

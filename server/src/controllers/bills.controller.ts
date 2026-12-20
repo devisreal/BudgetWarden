@@ -47,7 +47,7 @@ export async function addBillController(req: Request, res: Response) {
   try {
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -109,11 +109,11 @@ export async function updateBillController(req: Request, res: Response) {
   try {
     const billCheck = await pool.query(
       "SELECT * FROM bills WHERE slug = $1 AND user_id = $2",
-      [billSlug, userId]
+      [billSlug, userId],
     );
 
     if (billCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Bill not found" });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
     if (billCheck.rows[0].name !== name) {
@@ -123,7 +123,7 @@ export async function updateBillController(req: Request, res: Response) {
 
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -165,7 +165,7 @@ export async function updateBillController(req: Request, res: Response) {
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Bill not found" });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
     res.json({
@@ -175,7 +175,7 @@ export async function updateBillController(req: Request, res: Response) {
     });
   } catch (error) {
     console.error("Error updating bill:", error);
-    res.status(500).json({ error: "Failed to update bill" });
+    res.status(500).json({ message: "Failed to update bill" });
   }
 }
 
@@ -187,18 +187,18 @@ export async function deleteBillController(req: Request, res: Response) {
   try {
     const billCheck = await pool.query(
       "SELECT * FROM bills WHERE slug = $1 AND user_id = $2",
-      [billSlug, userId]
+      [billSlug, userId],
     );
 
     if (billCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Bill not found" });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
     const sql = `DELETE FROM bills WHERE bills.slug = $1 and user_id = $2`;
-    const result = await pool.query(sql, [billSlug, userId]);
+    await pool.query(sql, [billSlug, userId]);
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting bill:", error);
-    res.status(500).json({ error: "Failed to delete bill" });
+    res.status(500).json({ message: "Failed to delete bill" });
   }
 }

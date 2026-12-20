@@ -33,7 +33,7 @@ export async function getCategorySpend(req: Request, res: Response) {
        WHERE b.user_id = $1 AND b.is_paid = true
        GROUP BY c.name
        ORDER BY total_amount DESC`,
-      [userId]
+      [userId],
     );
 
     const rows: CategorySpendRow[] = result.rows;
@@ -41,7 +41,7 @@ export async function getCategorySpend(req: Request, res: Response) {
     // Add up every category. The amounts arrive as text, so turn them into numbers first.
     const grandTotal = rows.reduce(
       (sum, row) => sum + Number(row.total_amount),
-      0
+      0,
     );
 
     const categories: CategorySpend[] = rows.map((row) => ({
@@ -62,6 +62,6 @@ export async function getCategorySpend(req: Request, res: Response) {
     res.json(response);
   } catch (error) {
     console.error("Error fetching spending by category:", error);
-    res.status(500).json({ error: "Failed to fetch spending data" });
+    res.status(500).json({ message: "Failed to fetch spending data" });
   }
 }
