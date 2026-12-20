@@ -167,11 +167,11 @@ Add the tools. No source file changes yet.
 
 ## Phase 5: Categories and bills
 
-- [ ] `src/controllers/categories.controller.js` → `.ts` (`getCategories`, `getCategorySpend`).
-- [ ] `src/routes/categories.routes.js` → `.ts`.
-- [ ] `src/controllers/bills.controller.js` → `.ts` (get, add, update, delete).
-- [ ] `src/routes/bills.routes.js` → `.ts`.
-- [ ] Run the checks.
+- [x] `src/controllers/categories.controller.js` → `.ts` (`getCategories`, `getCategorySpend`).
+- [x] `src/routes/categories.routes.js` → `.ts`.
+- [x] `src/controllers/bills.controller.js` → `.ts` (get, add, update, delete).
+- [x] `src/routes/bills.routes.js` → `.ts`.
+- [x] Run the checks.
 
 **Commit:** `refactor(server): migrate categories and bills to TypeScript`
 
