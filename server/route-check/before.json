@@ -1,0 +1,1192 @@
+{
+  "home": {
+    "route": "GET /",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "reply": "<h1>Hello</h1>"
+  },
+  "cors: the client": {
+    "allowed": true
+  },
+  "cors: another website": {
+    "allowed": false
+  },
+  "register: empty form": {
+    "route": "POST /api/auth/register",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "You must provide a username, email and password"
+    }
+  },
+  "register": {
+    "route": "POST /api/auth/register",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "authToken": "<token: string>",
+      "message": "Account created successfully!, login to continue"
+    }
+  },
+  "register: same user again": {
+    "route": "POST /api/auth/register",
+    "status": 409,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": false,
+      "message": "Username or email already taken"
+    }
+  },
+  "login: empty form": {
+    "route": "POST /api/auth/login",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "You must provide an email and password"
+    }
+  },
+  "login: unknown email": {
+    "route": "POST /api/auth/login",
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": false,
+      "message": "Invalid email or password"
+    }
+  },
+  "login: wrong password": {
+    "route": "POST /api/auth/login",
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Username/Password combination is incorrect"
+    }
+  },
+  "login": {
+    "route": "POST /api/auth/login",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "message": "Welcome back!",
+      "authToken": "<token: string>"
+    }
+  },
+  "validate": {
+    "route": "GET /api/auth/validate",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "isValid": true
+    }
+  },
+  "profile": {
+    "route": "GET /api/auth/profile",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "user": {
+        "id": "<id: number>",
+        "username": "routecheck<run>",
+        "email": "routecheck<run>@example.com",
+        "first_name": null,
+        "last_name": null,
+        "currency": "GBP",
+        "income": "0.00",
+        "slug": "routecheck<run>-<random>"
+      }
+    }
+  },
+  "edit profile: empty form": {
+    "route": "PUT /api/auth/profile/edit",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "first_name": "First name is required",
+      "last_name": "Last name is required",
+      "username": "Username is required",
+      "email": "Email address is required",
+      "currency": "Currency is required",
+      "income": "Income is required"
+    }
+  },
+  "edit profile": {
+    "route": "PUT /api/auth/profile/edit",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "first_name": "Route",
+        "last_name": "Check",
+        "email": "routecheck<run>@example.com",
+        "username": "routecheck<run>",
+        "currency": "GBP",
+        "income": "1234.50",
+        "slug": "routecheck<run>-<random>",
+        "updated_at": "<time: string>"
+      },
+      "message": "User 'routecheck<run>' edited !"
+    }
+  },
+  "edit profile: new username": {
+    "route": "PUT /api/auth/profile/edit",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "first_name": "Route",
+        "last_name": "Check",
+        "email": "routecheck<run>@example.com",
+        "username": "routecheck<run>new",
+        "currency": "GBP",
+        "income": "1234.50",
+        "slug": "routecheck<run>new-<random>",
+        "updated_at": "<time: string>"
+      },
+      "message": "User 'routecheck<run>new' edited !"
+    }
+  },
+  "profile after editing": {
+    "route": "GET /api/auth/profile",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "user": {
+        "id": "<id: number>",
+        "username": "routecheck<run>new",
+        "email": "routecheck<run>@example.com",
+        "first_name": "Route",
+        "last_name": "Check",
+        "currency": "GBP",
+        "income": "1234.50",
+        "slug": "routecheck<run>new-<random>"
+      }
+    }
+  },
+  "no token: GET /api/auth/profile": {
+    "route": "GET /api/auth/profile",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/auth/profile": {
+    "route": "GET /api/auth/profile",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: GET /api/auth/validate": {
+    "route": "GET /api/auth/validate",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/auth/validate": {
+    "route": "GET /api/auth/validate",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: PUT /api/auth/profile/edit": {
+    "route": "PUT /api/auth/profile/edit",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: PUT /api/auth/profile/edit": {
+    "route": "PUT /api/auth/profile/edit",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: GET /api/categories": {
+    "route": "GET /api/categories",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/categories": {
+    "route": "GET /api/categories",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: GET /api/categories/spend-by-category": {
+    "route": "GET /api/categories/spend-by-category",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/categories/spend-by-category": {
+    "route": "GET /api/categories/spend-by-category",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: GET /api/bills": {
+    "route": "GET /api/bills",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/bills": {
+    "route": "GET /api/bills",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: POST /api/bills": {
+    "route": "POST /api/bills",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: POST /api/bills": {
+    "route": "POST /api/bills",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: PUT /api/bills/not-real": {
+    "route": "PUT /api/bills/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: PUT /api/bills/not-real": {
+    "route": "PUT /api/bills/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: DELETE /api/bills/not-real": {
+    "route": "DELETE /api/bills/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: DELETE /api/bills/not-real": {
+    "route": "DELETE /api/bills/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: GET /api/budgets": {
+    "route": "GET /api/budgets",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/budgets": {
+    "route": "GET /api/budgets",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: POST /api/budgets": {
+    "route": "POST /api/budgets",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: POST /api/budgets": {
+    "route": "POST /api/budgets",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: PUT /api/budgets/not-real": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: PUT /api/budgets/not-real": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: DELETE /api/budgets/not-real": {
+    "route": "DELETE /api/budgets/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: DELETE /api/budgets/not-real": {
+    "route": "DELETE /api/budgets/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: GET /api/subscriptions": {
+    "route": "GET /api/subscriptions",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: GET /api/subscriptions": {
+    "route": "GET /api/subscriptions",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: POST /api/subscriptions": {
+    "route": "POST /api/subscriptions",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: POST /api/subscriptions": {
+    "route": "POST /api/subscriptions",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: PUT /api/subscriptions/not-real": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: PUT /api/subscriptions/not-real": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "no token: DELETE /api/subscriptions/not-real": {
+    "route": "DELETE /api/subscriptions/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "This route requires an authentication token"
+    }
+  },
+  "bad token: DELETE /api/subscriptions/not-real": {
+    "route": "DELETE /api/subscriptions/:slug",
+    "status": 401,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "The authentication token is invalid"
+    }
+  },
+  "categories": {
+    "route": "GET /api/categories",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "name": "Bills",
+        "slug": "bills",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Education",
+        "slug": "education",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Emergency Fund",
+        "slug": "emergency-fund",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Entertainment",
+        "slug": "entertainment",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Food",
+        "slug": "food",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Housing",
+        "slug": "housing",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Investments",
+        "slug": "investments",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Other Income",
+        "slug": "other-income",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Salary",
+        "slug": "salary",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Shopping",
+        "slug": "shopping",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Side Hustle",
+        "slug": "side-hustle",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Transport",
+        "slug": "transport",
+        "created_at": "<time: string>"
+      },
+      {
+        "id": "<id: number>",
+        "name": "Utilities",
+        "slug": "utilities",
+        "created_at": "<time: string>"
+      }
+    ]
+  },
+  "spending: nothing paid": {
+    "route": "GET /api/categories/spend-by-category",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "grandTotal": 0,
+      "categories": []
+    }
+  },
+  "bills: empty list": {
+    "route": "GET /api/bills",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": []
+  },
+  "bills: add empty form": {
+    "route": "POST /api/bills",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "name": "Bill name is required",
+      "category_id": "Category is required",
+      "amount": "Amount is required",
+      "due_date": "Due Date is required"
+    }
+  },
+  "bills: add with 0": {
+    "route": "POST /api/bills",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "amount": "Amount is required"
+    }
+  },
+  "bills: add with unknown category": {
+    "route": "POST /api/bills",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Category not found"
+    }
+  },
+  "bills: add with past date": {
+    "route": "POST /api/bills",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "due_date": "Due date cannot be in the past"
+    }
+  },
+  "bills: add with bad date": {
+    "route": "POST /api/bills",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "due_date": "Please enter a valid date"
+    }
+  },
+  "bills: add": {
+    "route": "POST /api/bills",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "amount": "42.50",
+        "due_date": "2099-01-15T00:00:00.000Z",
+        "is_paid": false,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Bill 'Test item' created successfully"
+    }
+  },
+  "bills: list": {
+    "route": "GET /api/bills",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "name": "Test item",
+        "amount": "42.50",
+        "due_date": "2099-01-15T00:00:00.000Z",
+        "is_paid": false,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>",
+        "updated_at": "<time: string>"
+      }
+    ]
+  },
+  "bills: edit empty form": {
+    "route": "PUT /api/bills/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "name": "Bill name is required",
+      "category_id": "Category is required",
+      "amount": "Amount is required",
+      "due_date": "Due Date is required"
+    }
+  },
+  "bills: edit unknown slug": {
+    "route": "PUT /api/bills/:slug",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "error": "Bill not found"
+    }
+  },
+  "bills: edit with unknown category": {
+    "route": "PUT /api/bills/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Category not found"
+    }
+  },
+  "bills: edit with past date": {
+    "route": "PUT /api/bills/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "due_date": "Due date cannot be in the past"
+    }
+  },
+  "bills: edit, same name": {
+    "route": "PUT /api/bills/:slug",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "amount": "30.00",
+        "due_date": "2099-01-15T00:00:00.000Z",
+        "is_paid": true,
+        "slug": "test-item-<random>",
+        "category_id": 2,
+        "updated_at": "<time: string>"
+      },
+      "message": "Bill 'Test item' edited !"
+    }
+  },
+  "bills: edit, new name": {
+    "route": "PUT /api/bills/:slug",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Renamed item",
+        "amount": "30.00",
+        "due_date": "2099-01-15T00:00:00.000Z",
+        "is_paid": true,
+        "slug": "renamed-item-<random>",
+        "category_id": 2,
+        "updated_at": "<time: string>"
+      },
+      "message": "Bill 'Renamed item' edited !"
+    }
+  },
+  "bills: list after editing": {
+    "route": "GET /api/bills",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "name": "Renamed item",
+        "amount": "30.00",
+        "due_date": "2099-01-15T00:00:00.000Z",
+        "is_paid": true,
+        "slug": "renamed-item-<random>",
+        "created_at": "<time: string>",
+        "updated_at": "<time: string>"
+      }
+    ]
+  },
+  "bills: delete unknown slug": {
+    "route": "DELETE /api/bills/:slug",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "error": "Bill not found"
+    }
+  },
+  "bills: add a paid bill": {
+    "route": "POST /api/bills",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Paid bill",
+        "amount": "70.00",
+        "due_date": "2099-02-15T00:00:00.000Z",
+        "is_paid": true,
+        "slug": "paid-bill-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Bill 'Paid bill' created successfully"
+    }
+  },
+  "spending: two paid bills": {
+    "route": "GET /api/categories/spend-by-category",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "grandTotal": 100,
+      "categories": [
+        {
+          "name": "Housing",
+          "amount": 70,
+          "percentage": 70
+        },
+        {
+          "name": "Food",
+          "amount": 30,
+          "percentage": 30
+        }
+      ]
+    }
+  },
+  "budgets: empty list": {
+    "route": "GET /api/budgets",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": []
+  },
+  "budgets: add empty form": {
+    "route": "POST /api/budgets",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "name": "Budget name is required",
+      "category_id": "Category is required",
+      "amount": "Amount is required"
+    }
+  },
+  "budgets: add with 0": {
+    "route": "POST /api/budgets",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "amount": "Amount is required"
+    }
+  },
+  "budgets: add with unknown category": {
+    "route": "POST /api/budgets",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Category not found"
+    }
+  },
+  "budgets: add": {
+    "route": "POST /api/budgets",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "budget": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "amount": "250.75",
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Budgets 'Test item' created successfully"
+    }
+  },
+  "budgets: list": {
+    "route": "GET /api/budgets",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "name": "Test item",
+        "amount": "250.75",
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>",
+        "updated_at": "<time: string>"
+      }
+    ]
+  },
+  "budgets: edit empty form": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "name": "Budget name is required",
+      "category_id": "Category is required",
+      "amount": "Amount is required"
+    }
+  },
+  "budgets: edit unknown slug": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "error": "Budget not found"
+    }
+  },
+  "budgets: edit with unknown category": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Category not found"
+    }
+  },
+  "budgets: edit, same name": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "amount": "300.00",
+        "slug": "test-item-<random>",
+        "category_id": 2,
+        "updated_at": "<time: string>"
+      },
+      "message": "Budget 'Test item' edited !"
+    }
+  },
+  "budgets: edit, new name": {
+    "route": "PUT /api/budgets/:slug",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Renamed item",
+        "amount": "300.00",
+        "slug": "renamed-item-<random>",
+        "category_id": 2,
+        "updated_at": "<time: string>"
+      },
+      "message": "Budget 'Renamed item' edited !"
+    }
+  },
+  "budgets: list after editing": {
+    "route": "GET /api/budgets",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "name": "Renamed item",
+        "amount": "300.00",
+        "slug": "renamed-item-<random>",
+        "created_at": "<time: string>",
+        "updated_at": "<time: string>"
+      }
+    ]
+  },
+  "budgets: delete unknown slug": {
+    "route": "DELETE /api/budgets/:slug",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "error": "Budgert not found"
+    }
+  },
+  "subscriptions: empty list": {
+    "route": "GET /api/subscriptions",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": []
+  },
+  "subscriptions: add empty form": {
+    "route": "POST /api/subscriptions",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "name": "Subscription name is required",
+      "category_id": "Category is required",
+      "cost": "Cost is required",
+      "billing_cycle": "Cost is required",
+      "renewal_date": "Renewal Date is required"
+    }
+  },
+  "subscriptions: add with 0": {
+    "route": "POST /api/subscriptions",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "cost": "Cost is required"
+    }
+  },
+  "subscriptions: add with unknown category": {
+    "route": "POST /api/subscriptions",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Category not found"
+    }
+  },
+  "subscriptions: add with past date": {
+    "route": "POST /api/subscriptions",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "renewal_date": "Renewal date cannot be in the past"
+    }
+  },
+  "subscriptions: add with bad date": {
+    "route": "POST /api/subscriptions",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "renewal_date": "Please enter a valid date"
+    }
+  },
+  "subscriptions: add": {
+    "route": "POST /api/subscriptions",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "subscription": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "cost": "9.99",
+        "category_id": 2,
+        "user_id": "<id: number>",
+        "billing_cycle": "monthly",
+        "renewal_date": "2099-01-15T00:00:00.000Z",
+        "is_active": true,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Subscription 'Test item' added successfully"
+    }
+  },
+  "subscriptions: list": {
+    "route": "GET /api/subscriptions",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "name": "Test item",
+        "cost": "9.99",
+        "billing_cycle": "monthly",
+        "renewal_date": "2099-01-15T00:00:00.000Z",
+        "is_active": true,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>",
+        "updated_at": "<time: string>"
+      }
+    ]
+  },
+  "subscriptions: edit empty form": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "name": "Subscription name is required",
+      "category_id": "Category is required",
+      "cost": "Cost is required",
+      "billing_cycle": "Cost is required",
+      "renewal_date": "Renewal Date is required"
+    }
+  },
+  "subscriptions: edit unknown slug": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "error": "Subscription not found"
+    }
+  },
+  "subscriptions: edit with unknown category": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "message": "Category not found"
+    }
+  },
+  "subscriptions: edit with past date": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "renewal_date": "Renewal date cannot be in the past"
+    }
+  },
+  "subscriptions: edit, same name": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "cost": "12.00",
+        "category_id": 2,
+        "user_id": "<id: number>",
+        "billing_cycle": "monthly",
+        "renewal_date": "2099-01-15T00:00:00.000Z",
+        "is_active": false,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Subscription 'Test item' edited !"
+    }
+  },
+  "subscriptions: edit, new name": {
+    "route": "PUT /api/subscriptions/:slug",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Renamed item",
+        "cost": "12.00",
+        "category_id": 2,
+        "user_id": "<id: number>",
+        "billing_cycle": "monthly",
+        "renewal_date": "2099-01-15T00:00:00.000Z",
+        "is_active": false,
+        "slug": "renamed-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Subscription 'Renamed item' edited !"
+    }
+  },
+  "subscriptions: list after editing": {
+    "route": "GET /api/subscriptions",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": [
+      {
+        "id": "<id: number>",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "name": "Renamed item",
+        "cost": "12.00",
+        "billing_cycle": "monthly",
+        "renewal_date": "2099-01-15T00:00:00.000Z",
+        "is_active": false,
+        "slug": "renamed-item-<random>",
+        "created_at": "<time: string>",
+        "updated_at": "<time: string>"
+      }
+    ]
+  },
+  "subscriptions: delete unknown slug": {
+    "route": "DELETE /api/subscriptions/:slug",
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "error": "Subscription not found"
+    }
+  },
+  "column types": {
+    "users": {
+      "id": "number",
+      "username": "string",
+      "email": "string",
+      "first_name": "string",
+      "last_name": "string",
+      "password": "string",
+      "currency": "string",
+      "income": "string",
+      "slug": "string",
+      "created_at": "Date",
+      "updated_at": "Date"
+    },
+    "categories": {
+      "id": "number",
+      "name": "string",
+      "slug": "string",
+      "created_at": "Date"
+    },
+    "bills": {
+      "id": "number",
+      "user_id": "number",
+      "category_id": "number",
+      "name": "string",
+      "amount": "string",
+      "due_date": "Date",
+      "is_paid": "boolean",
+      "slug": "string",
+      "created_at": "Date",
+      "updated_at": "Date"
+    },
+    "budgets": {
+      "id": "number",
+      "user_id": "number",
+      "category_id": "number",
+      "name": "string",
+      "amount": "string",
+      "slug": "string",
+      "created_at": "Date",
+      "updated_at": "Date"
+    },
+    "subscriptions": {
+      "id": "number",
+      "user_id": "number",
+      "category_id": "number",
+      "name": "string",
+      "cost": "string",
+      "billing_cycle": "string",
+      "renewal_date": "Date",
+      "is_active": "boolean",
+      "slug": "string",
+      "created_at": "Date",
+      "updated_at": "Date"
+    }
+  },
+  "bills: delete": {
+    "route": "DELETE /api/bills/:slug",
+    "status": 204,
+    "contentType": null,
+    "reply": ""
+  },
+  "budgets: delete": {
+    "route": "DELETE /api/budgets/:slug",
+    "status": 204,
+    "contentType": null,
+    "reply": ""
+  },
+  "subscriptions: delete": {
+    "route": "DELETE /api/subscriptions/:slug",
+    "status": 204,
+    "contentType": null,
+    "reply": ""
+  },
+  "budgets: list after deleting": {
+    "route": "GET /api/budgets",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": []
+  }
+}
