@@ -233,6 +233,8 @@ Nothing new is written here. This phase proves nothing was missed.
 
 # Part 2: Cleaning up
 
+**Status: finished.**
+
 The migration only changed types. These phases fix the problems that were noticed on the way.
 Work on the `refactor/server-cleanup` branch. The same checks apply, and **commit after every phase**.
 
@@ -292,9 +294,9 @@ Already done: overdue bills and subscriptions can be edited (only adding refuses
 
 ## Phase 14: Client types
 
-- [ ] Compare `client/src/types/domain.ts` with what the server really sends (see
+- [x] Compare `client/src/types/domain.ts` with what the server really sends (see
       `route-check/before.json`) and correct any differences.
-- [ ] The client's type check, lint and build pass.
+- [x] The client's type check, lint and build pass.
 
 **Commit:** `refactor(client): match types to the server`
 

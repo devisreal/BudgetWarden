@@ -13,7 +13,16 @@ import type { DashboardOutletContext, User } from "../types/domain";
 import { getUserData } from "../utils/api";
 
 // Used until the real user has been loaded from the API
-const emptyUser: User = { id: 0, username: "", email: "", slug: "" };
+const emptyUser: User = {
+  id: 0,
+  username: "",
+  email: "",
+  first_name: null,
+  last_name: null,
+  currency: "GBP",
+  income: "0",
+  slug: "",
+};
 
 export default function DashboardLayout() {
   const [isLoading, setIsLoading] = useState(true);
