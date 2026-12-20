@@ -113,7 +113,7 @@ export async function updateBillController(req: Request, res: Response) {
     );
 
     if (billCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Bill not found" });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
     if (billCheck.rows[0].name !== name) {
@@ -165,7 +165,7 @@ export async function updateBillController(req: Request, res: Response) {
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Bill not found" });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
     res.json({
@@ -175,7 +175,7 @@ export async function updateBillController(req: Request, res: Response) {
     });
   } catch (error) {
     console.error("Error updating bill:", error);
-    res.status(500).json({ error: "Failed to update bill" });
+    res.status(500).json({ message: "Failed to update bill" });
   }
 }
 
@@ -191,7 +191,7 @@ export async function deleteBillController(req: Request, res: Response) {
     );
 
     if (billCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Bill not found" });
+      return res.status(404).json({ message: "Bill not found" });
     }
 
     const sql = `DELETE FROM bills WHERE bills.slug = $1 and user_id = $2`;
@@ -199,6 +199,6 @@ export async function deleteBillController(req: Request, res: Response) {
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting bill:", error);
-    res.status(500).json({ error: "Failed to delete bill" });
+    res.status(500).json({ message: "Failed to delete bill" });
   }
 }

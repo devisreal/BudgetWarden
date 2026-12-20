@@ -15,7 +15,7 @@ export async function getUserBudgetsController(req: Request, res: Response) {
     res.send(budgets);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ message: "Can't fetch bills" });
+    res.status(500).json({ message: "Can't fetch budgets" });
   }
 }
 
@@ -70,12 +70,12 @@ export async function addBudgetController(req: Request, res: Response) {
     res.status(201).json({
       success: true,
       budget: result.rows[0],
-      message: `Budgets '${result.rows[0].name}' created successfully`,
+      message: `Budget '${result.rows[0].name}' created successfully`,
     });
   } catch (error) {
-    console.error("Error creating bill:", error);
+    console.error("Error creating budget:", error);
     res.status(500).json({
-      message: "Failed to create bill",
+      message: "Failed to create budget",
     });
   }
 }
@@ -100,7 +100,7 @@ export async function updateBudgetController(req: Request, res: Response) {
     );
 
     if (budgetCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Budget not found" });
+      return res.status(404).json({ message: "Budget not found" });
     }
 
     if (budgetCheck.rows[0].name !== name) {
@@ -146,17 +146,17 @@ export async function updateBudgetController(req: Request, res: Response) {
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Budget not found" });
+      return res.status(404).json({ message: "Budget not found" });
     }
 
     res.json({
       success: true,
-      bill: result.rows[0],
+      budget: result.rows[0],
       message: `Budget '${result.rows[0].name}' edited !`,
     });
   } catch (error) {
     console.error("Error updating budget:", error);
-    res.status(500).json({ error: "Failed to update budget" });
+    res.status(500).json({ message: "Failed to update budget" });
   }
 }
 // Deletes a budget, but only if it belongs to the logged in user
@@ -171,7 +171,7 @@ export async function deleteBudgetController(req: Request, res: Response) {
     );
 
     if (budgetCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Budgert not found" });
+      return res.status(404).json({ message: "Budget not found" });
     }
 
     const sql = `DELETE FROM budgets WHERE budgets.slug = $1 and user_id = $2`;
@@ -179,6 +179,6 @@ export async function deleteBudgetController(req: Request, res: Response) {
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting budget:", error);
-    res.status(500).json({ error: "Failed to delete budget" });
+    res.status(500).json({ message: "Failed to delete budget" });
   }
 }

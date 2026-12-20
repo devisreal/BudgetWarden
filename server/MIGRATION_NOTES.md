@@ -273,10 +273,12 @@ Already done: overdue bills and subscriptions can be edited (only adding refuses
 
 ## Phase 12: Replies
 
-- [ ] Fix the wrong and misspelled messages.
-- [ ] Always send errors as `message`. Some replies use `error`, which the client never reads.
-- [ ] Name the item correctly when editing: `user`, `budget` and `subscription`, not `bill`.
-- [ ] Run the checks. Only messages and key names should change, not status codes.
+- [x] Fix the wrong and misspelled messages.
+- [x] Always send errors as `message`. Some replies use `error`, which the client never reads.
+- [x] Use the same login message for a wrong password and an unknown email, so that nobody can
+      use the login page to find out who has an account.
+- [x] Name the item correctly when editing: `user`, `budget` and `subscription`, not `bill`.
+- [x] Run the checks. Only messages and key names should change, not status codes.
 
 **Commit:** `fix(server): make replies consistent`
 

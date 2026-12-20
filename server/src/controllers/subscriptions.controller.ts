@@ -22,7 +22,7 @@ export async function getUserSubscriptionsController(
     res.send(subscriptions);
   } catch (error) {
     console.log(error);
-    res.status(500).json({ message: "Can't fetch bills" });
+    res.status(500).json({ message: "Can't fetch subscriptions" });
   }
 }
 
@@ -138,7 +138,7 @@ export async function updateSubscriptionController(
     );
 
     if (subscriptionCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Subscription not found" });
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
     if (subscriptionCheck.rows[0].name !== name) {
@@ -194,17 +194,17 @@ export async function updateSubscriptionController(
     ]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Subscription not found" });
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
     res.json({
       success: true,
-      bill: result.rows[0],
+      subscription: result.rows[0],
       message: `Subscription '${result.rows[0].name}' edited !`,
     });
   } catch (error) {
     console.error("Error updating subscription:", error);
-    res.status(500).json({ error: "Failed to update subscription" });
+    res.status(500).json({ message: "Failed to update subscription" });
   }
 }
 
@@ -217,13 +217,13 @@ export async function deleteSubscriptionController(
   const userId = req.token.id;
 
   try {
-    const billCheck = await pool.query(
+    const subscriptionCheck = await pool.query(
       "SELECT * FROM subscriptions WHERE slug = $1 AND user_id = $2",
       [subscriptionSlug, userId]
     );
 
-    if (billCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Subscription not found" });
+    if (subscriptionCheck.rows.length === 0) {
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
     const sql = `DELETE FROM subscriptions WHERE subscriptions.slug = $1 and user_id = $2`;
@@ -231,6 +231,6 @@ export async function deleteSubscriptionController(
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting subscriptions:", error);
-    res.status(500).json({ error: "Failed to delete subscriptions" });
+    res.status(500).json({ message: "Failed to delete subscription" });
   }
 }

@@ -163,7 +163,7 @@ export function validateSubscriptionsForm(
   }
   if (!data.billing_cycle) {
     formIsValid = false;
-    errors["billing_cycle"] = "Cost is required";
+    errors["billing_cycle"] = "Billing cycle is required";
   }
   if (!data.renewal_date) {
     formIsValid = false;
