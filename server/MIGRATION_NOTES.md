@@ -88,23 +88,23 @@ Record how the JavaScript server behaves, so every later phase can be compared w
 
 Add the tools. No source file changes yet.
 
-- [ ] Install as dev dependencies: `typescript` (same version as the client), `tsx`, `@types/node`,
+- [x] Install as dev dependencies: `typescript` (same version as the client), `tsx`, `@types/node`,
       `@types/express@4` (the server uses Express 4, and the version 5 types do not match it),
       `@types/cors`, `@types/bcrypt`, `@types/jsonwebtoken`, `@types/pg`.
-- [ ] Add `tsconfig.json`: `module` and `moduleResolution` set to `nodenext`, `target` `ES2022`,
+- [x] Add `tsconfig.json`: `module` and `moduleResolution` set to `nodenext`, `target` `ES2022`,
       `rootDir` `src`, `outDir` `dist`, `allowJs` `true` (until Phase 7), `strict` `false`,
       `strictNullChecks` `true`, `skipLibCheck` `true`, `esModuleInterop` `true`. Include `src`.
-- [ ] Update the scripts in `package.json`:
+- [x] Update the scripts in `package.json`:
   - `dev`: `tsx watch src/index.js`
   - `build`: `tsc`
   - `start`: `node dist/index.js`
   - `typecheck`: `tsc --noEmit`
   - `import`: `tsx src/utils/import-database.js`
-- [ ] Change `"main"` in `package.json` to `dist/index.js`.
-- [ ] Add `dist/` to `server/.gitignore`.
-- [ ] Add the missing names to `.env.example` (names only, no values):
+- [x] Change `"main"` in `package.json` to `dist/index.js`.
+- [x] Add `dist/` to `server/.gitignore`.
+- [x] Add the missing names to `.env.example` (names only, no values):
       `DATABASE_URL`, `JWT_SECRET`, `CLIENT_URL_NETLIFY`.
-- [ ] Run the checks. `npm run build` then `npm start` must also work, running the built copy.
+- [x] Run the checks. `npm run build` then `npm start` must also work, running the built copy.
 
 **Commit:** `chore(server): add TypeScript tooling`
 
@@ -223,6 +223,8 @@ Nothing new is written here. This phase proves nothing was missed.
 - [ ] **Hosting (the owner needs to do this):** wherever the server is deployed, the build
       command must become `npm run build` and the start command `npm start`. Without this the
       deployed server will not start, because it now runs the built copy in `dist`.
+      The build also needs the dev dependencies (TypeScript and the `@types` packages), so the
+      install step must not skip them.
 
 **Commit:** `docs(server): finish TypeScript migration notes`
 
