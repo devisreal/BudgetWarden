@@ -310,5 +310,4 @@ These are new features, not cleaning up.
   `client/src/features/dashboard/data/spending.ts`.
 - The client no longer calls `GET /api/categories/spend-by-category`, because that route counts every
   paid bill ever and leaves out subscriptions. It still works, so decide whether to keep it.
-- "Bills" on the dashboard adds up every bill ever added, while the rest of the page is monthly.
 - There are no automated tests. The route check could become the first one.

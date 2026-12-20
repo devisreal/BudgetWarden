@@ -19,7 +19,7 @@ import { getUserCurrency } from "../data/options";
 
 export default function DashboardPage() {
   const { isLoading, userData } = useOutletContext<DashboardOutletContext>();
-  const { totalBills, subscriptions, categorySpend } =
+  const { totalBillsThisMonth, subscriptions, categorySpend } =
     useContext(DashboardContext);
   const userCurrency = getUserCurrency(userData.currency);
 
@@ -74,11 +74,11 @@ export default function DashboardPage() {
               <ReceiptText strokeWidth={2} className="size-8" />
             </span>
             <div>
-              <p className="text-sm text-gray-500">Bills</p>
+              <p className="text-sm text-gray-500">Bills this month</p>
 
               <p className="text-2xl font-bold text-gray-900">
                 {userCurrency.symbol}
-                {numberWithCommas(totalBills)}
+                {numberWithCommas(totalBillsThisMonth)}
               </p>
             </div>
           </div>
