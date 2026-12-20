@@ -1,3 +1,8 @@
+// A horizontal progress bar.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import type { ComponentPropsWithoutRef } from "react";
 

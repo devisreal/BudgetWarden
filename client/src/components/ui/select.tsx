@@ -1,15 +1,17 @@
+// A styled dropdown for picking one option.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "../../lib/utils";
 
-type SelectRootProps = ComponentPropsWithoutRef<typeof SelectPrimitive.Root> & {
-  id?: string;
-};
-
-function Select({ id, ...props }: SelectRootProps) {
-  void id;
+function Select({
+  ...props
+}: ComponentPropsWithoutRef<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 

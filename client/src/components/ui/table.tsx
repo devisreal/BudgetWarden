@@ -1,3 +1,8 @@
+// Styled versions of the normal HTML table tags.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import type {
   HTMLAttributes,
   TableHTMLAttributes,
@@ -96,10 +101,7 @@ function TableCell({
   return (
     <td
       data-slot="table-cell"
-      className={cn(
-        "p-3 align-middle has-[[role=checkbox]]:pr-0",
-        className,
-      )}
+      className={cn("p-3 align-middle has-[[role=checkbox]]:pr-0", className)}
       {...props}
     />
   );

@@ -1,42 +1,42 @@
+// Checks if the visitor is logged in when the app first loads, and shares the
+// answer with the public pages (e.g. to show "Get Started" or "Go to Dashboard").
 import { type ReactNode, createContext, useEffect, useState } from "react";
 
 import { validateAuth } from "../../../utils/api";
 
-type AuthContextValue = {
-  isLoggedIn: boolean;
-  isLoading: boolean;
+// Until the check is finished we don't know the answer, so isLoading is true
+const AuthContext = createContext({ isLoggedIn: false, isLoading: true });
+
+type AuthProviderProps = {
+  children: ReactNode; // ReactNode = anything React can show on the page
 };
 
-const AuthContext = createContext<AuthContextValue | null>(null);
-
-function AuthProvider(props: { children: ReactNode }) {
+function AuthProvider({ children }: AuthProviderProps) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const checkAuth = async () => {
-    try {
-      const response = await validateAuth();
+  async function checkAuth() {
+    const token = localStorage.getItem("authToken");
 
-      if (response && response.data?.isValid) {
-        setIsLoggedIn(response.data.isValid);
-      } else {
-        localStorage.removeItem("authToken");
-        setIsLoggedIn(false);
-      }
+    // No token means they never logged in, so there is nothing to check
+    if (!token) {
       setIsLoading(false);
-    } catch (error: unknown) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "status" in error &&
-        error.status === 401
-      ) {
-        localStorage.removeItem("authToken");
-        return;
-      }
-      console.log(error);
+      return;
     }
-  };
+
+    try {
+      const data = await validateAuth();
+      setIsLoggedIn(data.isValid);
+    } catch (error) {
+      console.log(error);
+      // 401 = the token is wrong or has expired, so throw it away.
+      // The "?." stops a crash if the server never replied (no response).
+      if (error.response?.status === 401) {
+        localStorage.removeItem("authToken");
+      }
+    }
+    setIsLoading(false);
+  }
 
   useEffect(() => {
     checkAuth();
@@ -44,7 +44,7 @@ function AuthProvider(props: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ isLoggedIn, isLoading }}>
-      {props.children}
+      {children}
     </AuthContext.Provider>
   );
 }

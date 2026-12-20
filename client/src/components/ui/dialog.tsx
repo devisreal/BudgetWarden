@@ -1,3 +1,8 @@
+// A popup in the middle of the screen.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";

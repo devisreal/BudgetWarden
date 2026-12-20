@@ -1,8 +1,17 @@
+// A styled text input.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "../../lib/utils";
 
-function Input({ className, type, ...props }: ComponentPropsWithoutRef<"input">) {
+function Input({
+  className,
+  type,
+  ...props
+}: ComponentPropsWithoutRef<"input">) {
   return (
     <input
       type={type}

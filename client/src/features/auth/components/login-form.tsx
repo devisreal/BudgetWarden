@@ -7,23 +7,26 @@ import YupPassword from "yup-password";
 
 import { userLogin } from "../../../utils/api";
 
+// Adds the .password() rule to yup. It asks for at least one lowercase letter,
+// one uppercase letter, one number and one symbol.
 YupPassword(yup);
 
+// The rules each field must pass before the form can be submitted
 const loginFormSchema = yup
-  .object()
-  .shape({
+  .object({
     email: yup
       .string()
       .email("Enter a valid email")
       .required("This field is required"),
     password: yup
       .string()
-      .required("This field is required")
       .password()
-      .min(6, "Password must be 6 characters or more"),
+      .min(6, "Password must be 6 characters or more")
+      .required("This field is required"),
   })
   .required();
 
+// The values the form holds while the user is typing
 type LoginFormValues = {
   email: string;
   password: string;
@@ -34,32 +37,33 @@ export default function LoginForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset,
   } = useForm<LoginFormValues>({
     defaultValues: {
       email: "",
       password: "",
     },
-    mode: "onBlur",
-    resolver: yupResolver(loginFormSchema) as never,
+    mode: "onBlur", // check a field when the user leaves it
+    resolver: yupResolver(loginFormSchema),
   });
   const navigate = useNavigate();
 
-  const handleLogin = async (formValues: LoginFormValues) => {
+  // Only runs when every field passes the rules above
+  async function handleLogin(formValues: LoginFormValues) {
     try {
       const data = await userLogin(formValues);
-      toast.success(data.message);
-      reset();
-      navigate("/user/dashboard");
+      // Save the token first, because the dashboard needs it to load data
       localStorage.setItem("authToken", data.authToken);
+      toast.success(data.message);
+      navigate("/user/dashboard");
     } catch (error) {
-      toast.error(error.response.data.message);
+      // Show the message from the API. The "?." and "||" cover the case where
+      // the server is down, so there is no response to read a message from.
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
-  };
+  }
 
   return (
     <form
-      action=""
       className="flex flex-col gap-2 md:gap-4"
       onSubmit={handleSubmit(handleLogin)}
     >
@@ -91,7 +95,7 @@ export default function LoginForm() {
             type="email"
             id="email"
             {...register("email")}
-            className={`${errors.email ? "form-input--error" : "form-input"}`}
+            className={errors.email ? "form-input--error" : "form-input"}
             placeholder="info@info.com"
           />
         </div>
@@ -115,7 +119,7 @@ export default function LoginForm() {
               viewBox="0 0 24 24"
               strokeWidth={1.5}
               stroke="currentColor"
-              className={`w-6 h-6 mx-3 ${errors.email ? "text-red-500" : "text-emerald-500"}`}
+              className={`w-6 h-6 mx-3 ${errors.password ? "text-red-500" : "text-emerald-500"}`}
             >
               <path
                 strokeLinecap="round"
@@ -129,7 +133,7 @@ export default function LoginForm() {
             id="password"
             type="password"
             {...register("password")}
-            className={`${errors.password ? "form-input--error" : "form-input"}`}
+            className={errors.password ? "form-input--error" : "form-input"}
             placeholder="••••••••"
           />
         </div>

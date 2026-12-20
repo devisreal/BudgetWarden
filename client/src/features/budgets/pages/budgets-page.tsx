@@ -1,23 +1,22 @@
 import { Banknote, PieChart, ShoppingBag } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { useOutletContext } from "react-router-dom";
 
-import { AddBudgetForm } from "../forms/add-budget-form";
-import BudgetCard from "../components/budget-card";
 import { DashboardSkeletonLoader } from "../../../components/skeleton-loader/skeleton-loaders";
 import { Card, CardContent } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
+import type { DashboardOutletContext } from "../../../types/domain";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
-import type { User } from "../../../types/domain";
+import { getUserCurrency } from "../../dashboard/data/options";
+import BudgetCard from "../components/budget-card";
+import AddBudgetForm from "../forms/add-budget-form";
 
 export default function BudgetsPage() {
-  const [userData] = useOutletContext<[Partial<User>]>();
-  const { userBudgets, getUserCurrency } = useContext(DashboardContext)!;
-  const [showModal, setShowModal] = useState(false);
-  const userCurrency = getUserCurrency(userData.currency || "GBP");
+  const { userData } = useOutletContext<DashboardOutletContext>();
+  const { budgets, isBudgetsLoading } = useContext(DashboardContext);
+  const userCurrency = getUserCurrency(userData.currency);
 
-  console.log(userBudgets.budgets);
-  if (userBudgets.isBudgetsLoading) {
+  if (isBudgetsLoading) {
     return <DashboardSkeletonLoader />;
   }
 
@@ -34,12 +33,14 @@ export default function BudgetsPage() {
         </div>
         <div className="mt-5 flex lg:mt-0 lg:ml-4">
           <div className="sm:ml-3">
-            <AddBudgetForm showModal={showModal} setShowModal={setShowModal} />
+            <AddBudgetForm />
           </div>
         </div>
       </section>
 
-      {/* Budget Summary Cards */}
+      {/* Budget Summary Cards
+          TODO: the numbers in these three cards are made-up examples. They still
+          need to be worked out from the user's real budgets and bills. */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-6">
         <Card>
           <CardContent className="p-6 py-0">
@@ -109,12 +110,8 @@ export default function BudgetsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {userBudgets.budgets.map((budget) => (
-          <BudgetCard
-            key={budget.id}
-            budget={budget}
-            // onDelete={handleDelete}
-          />
+        {budgets.map((budget) => (
+          <BudgetCard key={budget.id} budget={budget} />
         ))}
       </div>
     </main>

@@ -1,5 +1,8 @@
-"use client";
-
+// A slide-over panel. The sidebar uses it on phones.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -103,10 +106,7 @@ function SheetFooter({ className, ...props }) {
   );
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<"h2">) {
+function SheetTitle({ className, ...props }: ComponentPropsWithoutRef<"h2">) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"

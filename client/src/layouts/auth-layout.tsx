@@ -1,6 +1,7 @@
-import { Outlet } from "react-router-dom";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
+// The frame around the login and register pages: a picture on the left, and the
+// form on the right (where <Outlet /> is)
 export default function AuthLayout() {
   const location = useLocation();
   const navigate = useNavigate();

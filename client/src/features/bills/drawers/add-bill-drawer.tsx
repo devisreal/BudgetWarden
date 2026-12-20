@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
+import { useState } from "react";
 
 import {
   Drawer,
@@ -13,22 +13,13 @@ import {
 } from "../../../components/ui/drawer";
 import AddBillForm from "../forms/add-bill-form";
 
-type AddBillDrawerProps = {
-  isAddDrawerOpen: boolean;
-  setAddDrawerIsOpen: Dispatch<SetStateAction<boolean>>;
-};
+// The "Add Bill" button, plus the panel that slides in from the right
+export default function AddBillDrawer() {
+  const [isOpen, setIsOpen] = useState(false);
 
-export default function AddBillDrawer({
-  isAddDrawerOpen,
-  setAddDrawerIsOpen,
-}: AddBillDrawerProps) {
   return (
-    <Drawer
-      direction="right"
-      open={isAddDrawerOpen}
-      onOpenChange={setAddDrawerIsOpen}
-      className=""
-    >
+    <Drawer direction="right" open={isOpen} onOpenChange={setIsOpen}>
+      {/* asChild = use our own button instead of the default one */}
       <DrawerTrigger asChild>
         <button
           type="button"
@@ -38,20 +29,20 @@ export default function AddBillDrawer({
           Add Bill
         </button>
       </DrawerTrigger>
-      <DrawerContent direction="right" className="">
-        <DrawerHeader className="">
+      {/* overflow-y-auto lets the form scroll when the screen is short */}
+      <DrawerContent className="overflow-y-auto">
+        <DrawerHeader>
           <DrawerTitle className="text-2xl">Add New Bill</DrawerTitle>
           <DrawerDescription className="text-md">
             Add a new bill
           </DrawerDescription>
         </DrawerHeader>
-        <AddBillForm setAddDrawerIsOpen={setAddDrawerIsOpen} />
-        <DrawerFooter className="">
-          <DrawerClose asChild className="">
+        <AddBillForm closeDrawer={() => setIsOpen(false)} />
+        <DrawerFooter>
+          <DrawerClose asChild>
             <button
               type="button"
               className="w-full rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-              onClick={() => setAddDrawerIsOpen(false)}
             >
               Cancel
             </button>

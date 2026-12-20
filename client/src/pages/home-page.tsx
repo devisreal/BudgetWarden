@@ -6,11 +6,32 @@ import { Link, useNavigate } from "react-router-dom";
 import dashboardImage from "../assets/images/dashboard-image.webp";
 import dashboardMobile from "../assets/images/dashboard-mobile.webp";
 import Footer from "../components/footer";
-import Navbar from "../components/navbar";
 import { Ripple } from "../components/magicui/ripple";
+import Navbar from "../components/navbar";
 import { Card, CardContent } from "../components/ui/card";
 import { Skeleton } from "../components/ui/skeleton";
 import { AuthContext } from "../features/auth/contexts/auth-context";
+
+// The three cards in the "Powerful Features" section
+const features = [
+  {
+    icon: <BarChart3 className="w-10 h-10 text-emerald-700" />,
+    title: "Budget Tracking",
+    description:
+      "Set budgets for different categories and track your spending against them.",
+  },
+  {
+    icon: <PieChart className="w-10 h-10 text-emerald-700" />,
+    title: "Expense Analysis",
+    description:
+      "Visualize where your money goes with intuitive charts and graphs.",
+  },
+  {
+    icon: <LineChart className="w-10 h-10 text-emerald-700" />,
+    title: "Financial Goals",
+    description: "Set savings goals and track your progress over time.",
+  },
+];
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -20,6 +41,10 @@ export default function HomePage() {
     <>
       <Navbar />
 
+      {/* motion.div is a <div> that can be animated: it starts as "initial" and
+          moves to "animate" */}
+
+      {/* ---------- Title ---------- */}
       <section className="relative flex h-160 w-full flex-col items-center justify-center overflow-hidden rounded-lg bg-background">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -65,7 +90,7 @@ export default function HomePage() {
             animate={{ y: [0, -10, 0] }}
             transition={{
               duration: 2,
-              repeat: Number.POSITIVE_INFINITY,
+              repeat: Infinity,
               repeatType: "reverse",
             }}
             className="inline-block"
@@ -74,13 +99,10 @@ export default function HomePage() {
           </motion.div>
         </motion.div>
 
-        <Ripple
-          mainCircleOpacity={0.17}
-          mainCircleSize={300}
-          numCircles={100}
-        />
+        <Ripple mainCircleOpacity={0.17} mainCircleSize={300} numCircles={6} />
       </section>
 
+      {/* ---------- Features ---------- */}
       <section className="py-20 mt-16 bg-gray-50">
         <div className="max-w-340 mx-auto px-4">
           <motion.div
@@ -100,28 +122,9 @@ export default function HomePage() {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: <BarChart3 className="w-10 h-10 text-emerald-700" />,
-                title: "Budget Tracking",
-                description:
-                  "Set budgets for different categories and track your spending against them.",
-              },
-              {
-                icon: <PieChart className="w-10 h-10 text-emerald-700" />,
-                title: "Expense Analysis",
-                description:
-                  "Visualize where your money goes with intuitive charts and graphs.",
-              },
-              {
-                icon: <LineChart className="w-10 h-10 text-emerald-700" />,
-                title: "Financial Goals",
-                description:
-                  "Set savings goals and track your progress over time.",
-              },
-            ].map((feature, index) => (
+            {features.map((feature, index) => (
               <motion.div
-                key={index}
+                key={feature.title}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileInView="animate"
@@ -145,6 +148,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ---------- Dashboard preview ---------- */}
       <section className="py-20 mt-16">
         <div className="max-w-340 mx-auto px-4">
           <div className="flex flex-col lg:flex-row items-center gap-12">
@@ -202,6 +206,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ---------- Mobile preview ---------- */}
       <section className="py-20 mt-16 bg-emerald-50">
         <div className="max-w-340 mx-auto px-4">
           <div className="flex flex-col md:flex-row-reverse items-center gap-12">
@@ -230,7 +235,7 @@ export default function HomePage() {
                 animate={{ y: [0, -10, 0] }}
                 transition={{
                   duration: 3,
-                  repeat: Number.POSITIVE_INFINITY,
+                  repeat: Infinity,
                   repeatType: "reverse",
                 }}
                 className="bg-white p-2 rounded-3xl shadow-xl"
@@ -244,6 +249,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ---------- Sign up ---------- */}
       <section className="py-20 mt-16 bg-emerald-700 text-white">
         <div className="container mx-auto px-4 text-center">
           <motion.div
@@ -259,28 +265,27 @@ export default function HomePage() {
               Warden.
             </p>
 
-            {!isLoading ? (
-              isLoggedIn === false ? (
-                <button
-                  onClick={() => navigate("/auth/register")}
-                  className="group cursor-pointer relative h-12 md:h-16 text-base md:text-lg rounded-full border border-neutral-200 bg-emerald-700 text-white px-6 md:px-8 font-semibold"
-                >
-                  <span className="relative inline-flex overflow-hidden">
-                    <div className="translate-y-0 skew-y-0 transition duration-500 group-hover:translate-y-[-110%] group-hover:skew-y-12">
-                      Get Started Now
-                    </div>
-                    <div className="absolute translate-y-[110%] skew-y-12 transition duration-500 group-hover:translate-y-0 group-hover:skew-y-0">
-                      Get Started Now
-                    </div>
-                  </span>
-                </button>
-              ) : (
-                <span className="inline-flex items-center rounded-full transition-colors duration-200 bg-gray-100 px-4 py-2.5 md:px-5 md:py-3 text-sm md:text-md font-medium text-gray-900 hover:bg-gray-200">
-                  <Link to="/user/dashboard">Go to Dashboard</Link>
-                </span>
-              )
-            ) : (
+            {/* Loading? Show a grey box. Logged out? Show the sign up button. Otherwise show the dashboard link. */}
+            {isLoading ? (
               <Skeleton className="w-30 h-10 rounded-full" />
+            ) : !isLoggedIn ? (
+              <button
+                onClick={() => navigate("/auth/register")}
+                className="group cursor-pointer relative h-12 md:h-16 text-base md:text-lg rounded-full border border-neutral-200 bg-emerald-700 text-white px-6 md:px-8 font-semibold"
+              >
+                <span className="relative inline-flex overflow-hidden">
+                  <div className="translate-y-0 skew-y-0 transition duration-500 group-hover:translate-y-[-110%] group-hover:skew-y-12">
+                    Get Started Now
+                  </div>
+                  <div className="absolute translate-y-[110%] skew-y-12 transition duration-500 group-hover:translate-y-0 group-hover:skew-y-0">
+                    Get Started Now
+                  </div>
+                </span>
+              </button>
+            ) : (
+              <span className="inline-flex items-center rounded-full transition-colors duration-200 bg-gray-100 px-4 py-2.5 md:px-5 md:py-3 text-sm md:text-md font-medium text-gray-900 hover:bg-gray-200">
+                <Link to="/user/dashboard">Go to Dashboard</Link>
+              </span>
             )}
           </motion.div>
         </div>

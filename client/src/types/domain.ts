@@ -1,17 +1,12 @@
-import type { Dispatch, SetStateAction } from "react";
-
-export type CurrencyCode = string;
-
 export type User = {
   id: number;
   username: string;
   email: string;
-  first_name?: string | null;
-  last_name?: string | null;
-  currency?: CurrencyCode;
+  first_name?: string;
+  last_name?: string;
+  currency?: string; // 3 letter code, e.g. "GBP"
   income?: number | string;
   slug: string;
-  updated_at?: string;
 };
 
 export type Category = {
@@ -30,7 +25,6 @@ export type Bill = {
   due_date: string;
   is_paid: boolean;
   slug: string;
-  created_at?: string;
 };
 
 export type Subscription = {
@@ -54,62 +48,33 @@ export type Budget = {
   name: string;
   amount: number | string;
   slug: string;
-  created_at?: string;
+  created_at: string;
 };
 
 export type CategorySpend = {
-  category?: number | string;
-  category_id: number;
-  category_name?: string;
-  name?: string;
-  total?: number | string;
-  amount?: number | string;
-  percentage?: number;
+  name: string;
+  amount: number;
+  percentage: number;
 };
 
-export type CurrencyOption = {
-  id?: string;
-  value?: string;
+export type CategorySpendSummary = {
+  grandTotal: number;
+  categories: CategorySpend[];
+};
+
+export type Currency = {
+  value: string;
   display: string;
   symbol: string;
 };
 
-export type BillingCycleOption = {
-  id: number;
+export type BillingCycle = {
   value: string;
   displayName: string;
 };
 
-export type CategorySpendSummary = {
-  grandTotal: number | string;
-  categories: CategorySpend[];
-};
-
-export type DashboardContextValue = {
-  categories: Category[] | null;
-  setCategories: Dispatch<SetStateAction<Category[] | null>>;
-  categorySpendBy: CategorySpendSummary | null;
-  isSpendByLoading: boolean;
-  setCategorySpendBy: Dispatch<SetStateAction<CategorySpendSummary | null>>;
-  userBills: {
-    totalBills: number | string;
-    bills: Bill[];
-    upcomingBills: Bill[] | null;
-    getBills: () => Promise<void>;
-    isBillsLoading: boolean;
-  };
-  userSubscriptions: {
-    totalSubscriptions: number | string;
-    subscriptions: Subscription[];
-    getSubscriptions: () => Promise<void>;
-    isSubscriptionsLoading: boolean;
-  };
-  userBudgets: {
-    budgets: Budget[];
-    isBudgetsLoading: boolean;
-    getBudgets: () => Promise<void>;
-  };
-  currencies: CurrencyOption[];
-  getUserCurrency: (isoCode: string) => CurrencyOption;
-  billingCycles: BillingCycleOption[];
+export type DashboardOutletContext = {
+  isLoading: boolean;
+  userData: User;
+  getUser: () => Promise<void>;
 };

@@ -8,9 +8,9 @@ import { Card } from "../../../components/ui/card";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
 import BillCard from "./bill-card";
 
+// The "Upcoming Bills" box on the dashboard
 export default function UpcomingBills() {
-  const { userBills } = useContext(DashboardContext)!;
-  const upcomingBills = userBills.upcomingBills ?? [];
+  const { upcomingBills, isBillsLoading } = useContext(DashboardContext);
 
   return (
     <Card className="relative rounded-lg shadow w-full lg:w-2/6 p-4 pb-10">
@@ -18,29 +18,26 @@ export default function UpcomingBills() {
         Upcoming Bills
       </h3>
 
-      {!userBills.isBillsLoading ? (
-        upcomingBills.length > 0 ? (
-          <ul className="flex flex-col mt-4 gap-4">
-            {upcomingBills.map((bill) => {
-              return (
-                <BillCard
-                  key={bill.id}
-                  bill={bill}
-                  displayStats={false}
-                  displayCategory={false}
-                  canDelete={false}
-                />
-              );
-            })}
-          </ul>
-        ) : (
-          <EmptyState
-            title="No upcoming bills"
-            message="You have no upcoming bills"
-          />
-        )
-      ) : (
+      {/* Loading? Show the grey boxes. Nothing to show? Say so. Otherwise show the list. */}
+      {isBillsLoading ? (
         <BillsSkeletonLoader />
+      ) : upcomingBills.length === 0 ? (
+        <EmptyState
+          title="No upcoming bills"
+          message="You have no upcoming bills"
+        />
+      ) : (
+        <ul className="flex flex-col mt-4 gap-4">
+          {upcomingBills.map((bill) => (
+            <BillCard
+              key={bill.id}
+              bill={bill}
+              showStatus={false}
+              showCategory={false}
+              showDelete={false}
+            />
+          ))}
+        </ul>
       )}
 
       <Link

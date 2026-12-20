@@ -1,14 +1,17 @@
+// Loads the user's bills, subscriptions, budgets and categories once, then
+// shares them with every dashboard page.
+//
+// React "context" lets any component inside <DashboardProvider> read this data
+// directly, instead of passing it down through props again and again.
 import { type ReactNode, createContext, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { getDaysUntil } from "../../../lib/dates";
 import type {
   Bill,
-  BillingCycleOption,
   Budget,
   Category,
   CategorySpendSummary,
-  CurrencyOption,
-  DashboardContextValue,
   Subscription,
 } from "../../../types/domain";
 import {
@@ -19,260 +22,189 @@ import {
   getUserSubscriptions,
 } from "../../../utils/api";
 
-const DashboardContext = createContext<DashboardContextValue | null>(null);
-const today = new Date();
+// Everything a component gets from useContext(DashboardContext)
+type DashboardContextValue = {
+  categories: Category[];
+  categorySpend: CategorySpendSummary;
+  isSpendLoading: boolean;
 
-const currencies: CurrencyOption[] = [
-  { id: "currency-1", value: "GBP", display: "British Pound", symbol: "£" },
-  { id: "currency-2", value: "NGN", display: "Nigerian Naira", symbol: "₦" },
-  { id: "currency-3", value: "USD", display: "US Dollar", symbol: "$" },
-  { id: "currency-4", value: "EUR", display: "Euro", symbol: "€" },
-  { id: "currency-5", value: "JPY", display: "Japanese Yen", symbol: "¥" },
-  {
-    id: "currency-6",
-    value: "AUD",
-    display: "Australian Dollar",
-    symbol: "A$",
-  },
-  { id: "currency-7", value: "CAD", display: "Canadian Dollar", symbol: "C$" },
-  { id: "currency-8", value: "CHF", display: "Swiss Franc", symbol: "CHF" },
-  { id: "currency-9", value: "CNY", display: "Chinese Yuan", symbol: "¥" },
-  { id: "currency-10", value: "SEK", display: "Swedish Krona", symbol: "kr" },
-  {
-    id: "currency-11",
-    value: "NZD",
-    display: "New Zealand Dollar",
-    symbol: "NZ$",
-  },
-  { id: "currency-12", value: "MXN", display: "Mexican Peso", symbol: "MX$" },
-  {
-    id: "currency-13",
-    value: "SGD",
-    display: "Singapore Dollar",
-    symbol: "S$",
-  },
-  {
-    id: "currency-14",
-    value: "HKD",
-    display: "Hong Kong Dollar",
-    symbol: "HK$",
-  },
-  { id: "currency-15", value: "NOK", display: "Norwegian Krone", symbol: "kr" },
-  { id: "currency-16", value: "KRW", display: "South Korean Won", symbol: "₩" },
-  { id: "currency-17", value: "INR", display: "Indian Rupee", symbol: "₹" },
-  { id: "currency-18", value: "BRL", display: "Brazilian Real", symbol: "R$" },
-  {
-    id: "currency-19",
-    value: "ZAR",
-    display: "South African Rand",
-    symbol: "R",
-  },
-  { id: "currency-20", value: "RUB", display: "Russian Ruble", symbol: "₽" },
-  { id: "currency-21", value: "AED", display: "UAE Dirham", symbol: "د.إ" },
-];
+  bills: Bill[];
+  upcomingBills: Bill[];
+  totalBills: string;
+  isBillsLoading: boolean;
+  getBills: () => Promise<void>;
 
-const billingCycles: BillingCycleOption[] = [
-  { id: 1, value: "weekly", displayName: "Weekly" },
-  { id: 2, value: "biweekly", displayName: "Bi-Weekly (Every 2 Weeks)" },
-  { id: 3, value: "monthly", displayName: "Monthly" },
-  { id: 4, value: "quarterly", displayName: "Quarterly (Every 3 Months)" },
-  { id: 5, value: "semiannual", displayName: "Semi-Annual (Every 6 Months)" },
-  { id: 6, value: "annual", displayName: "Annual (Yearly)" },
-  { id: 7, value: "bimonthly", displayName: "Bi-Monthly (Twice a Month)" },
-];
+  subscriptions: Subscription[];
+  totalSubscriptions: string;
+  isSubscriptionsLoading: boolean;
+  getSubscriptions: () => Promise<void>;
 
-function DashboardProvider(props: { children: ReactNode }) {
-  const [categories, setCategories] = useState<Category[] | null>(null);
-  const [categorySpendBy, setCategorySpendBy] =
-    useState<CategorySpendSummary | null>(null);
-  const [isSpendByLoading, setIsSpendByLoading] = useState(true);
+  budgets: Budget[];
+  isBudgetsLoading: boolean;
+  getBudgets: () => Promise<void>;
+};
 
-  const [bills, setBills] = useState<Bill[] | null>(null);
-  const [upcomingBills, setUpcomingBills] = useState<Bill[] | null>(null);
+// createContext needs a starting value. The real one is given by
+// DashboardProvider below, so we start with an empty object and use "as" to
+// tell TypeScript which type it is going to be.
+const DashboardContext = createContext({} as DashboardContextValue);
+
+type DashboardProviderProps = {
+  children: ReactNode; // ReactNode = anything React can show on the page
+};
+
+function DashboardProvider({ children }: DashboardProviderProps) {
+  // <Category[]> tells TypeScript what the empty list will hold later
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  const [categorySpend, setCategorySpend] = useState<CategorySpendSummary>({
+    grandTotal: 0,
+    categories: [],
+  });
+  const [isSpendLoading, setIsSpendLoading] = useState(true);
+
+  const [bills, setBills] = useState<Bill[]>([]);
   const [isBillsLoading, setIsBillsLoading] = useState(true);
 
-  const [subscriptions, setSubscriptions] = useState<Subscription[] | null>(
-    null,
-  );
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [isSubscriptionsLoading, setIsSubscriptionsLoading] = useState(true);
 
-  const [budgets, setBudgets] = useState<Budget[] | null>(null);
+  const [budgets, setBudgets] = useState<Budget[]>([]);
   const [isBudgetsLoading, setIsBudgetsLoading] = useState(true);
 
-  const getAllCategories = async () => {
-    const data = await getCategories();
-    setCategories(data);
-  };
+  // ---------- Loading data from the API ----------
+  // The bills, subscriptions and budgets functions are also shared, so a form
+  // can call them to refresh the list after adding, editing or deleting.
 
-  const getBills = async () => {
+  async function loadCategories() {
     try {
-      const response = await getUserBills();
-      setIsBillsLoading(false);
-      setBills(response);
-
-      const upcomingBills = response.filter((bill) => {
-        if (bill.is_paid) return false;
-
-        const dueDate = new Date(bill.due_date);
-        const sevenDaysFromNow = new Date(
-          today.getTime() + 7 * 24 * 60 * 60 * 1000,
-        );
-
-        return dueDate >= today && dueDate <= sevenDaysFromNow;
-      });
-
-      setUpcomingBills(upcomingBills);
-    } catch (error: unknown) {
+      const data = await getCategories();
+      setCategories(data);
+    } catch (error) {
       console.log(error);
-      toast.error(String(error));
+      toast.error("Could not load categories");
     }
-  };
+  }
 
-  const getSubscriptions = async () => {
+  async function loadCategorySpend() {
     try {
-      const response = await getUserSubscriptions();
-      setIsSubscriptionsLoading(false);
-      setSubscriptions(response);
-    } catch (error: unknown) {
+      const data = await getSpendByCategory();
+      setCategorySpend(data);
+    } catch (error) {
       console.log(error);
-      toast.error(String(error));
+      toast.error("Could not load your spending");
     }
-  };
+    setIsSpendLoading(false);
+  }
 
-  const getBudgets = async () => {
+  async function getBills() {
     try {
-      const response = await getUserBudgets();
-      setIsBudgetsLoading(false);
-      setBudgets(response);
-    } catch (error: unknown) {
+      const data = await getUserBills();
+      setBills(data);
+    } catch (error) {
       console.log(error);
-      toast.error(String(error));
+      toast.error("Could not load your bills");
     }
-  };
+    setIsBillsLoading(false);
+  }
 
-  const getCategoryStats = async () => {
-    const data = await getSpendByCategory();
-    setCategorySpendBy(data);
-    setIsSpendByLoading(false);
-  };
+  async function getSubscriptions() {
+    try {
+      const data = await getUserSubscriptions();
+      setSubscriptions(data);
+    } catch (error) {
+      console.log(error);
+      toast.error("Could not load your subscriptions");
+    }
+    setIsSubscriptionsLoading(false);
+  }
 
+  async function getBudgets() {
+    try {
+      const data = await getUserBudgets();
+      setBudgets(data);
+    } catch (error) {
+      console.log(error);
+      toast.error("Could not load your budgets");
+    }
+    setIsBudgetsLoading(false);
+  }
+
+  // The empty [] means: run this once, when the dashboard first opens
   useEffect(() => {
-    getAllCategories();
+    loadCategories();
+    loadCategorySpend();
     getBills();
     getSubscriptions();
-    getCategoryStats();
     getBudgets();
   }, []);
 
-  const findTotalBills = () => {
-    let sum = 0.0;
-    if (isBillsLoading || !bills) return 0;
-    bills.forEach((bill) => {
-      sum += Number(bill.amount);
-    });
+  // ---------- Preparing the data for the pages ----------
 
-    if (sum === 0) {
-      return "0.00";
-    }
-    return sum;
-  };
-
-  const findTotalSubscriptions = () => {
-    let sum = 0.0;
-    if (isSubscriptionsLoading || !subscriptions) return 0;
-    subscriptions.forEach((sub) => {
-      sum += Number(sub.cost);
-    });
-
-    if (sum === 0) {
-      return "0.00";
-    }
-    return sum;
-  };
-
-  function populateBills(): Bill[] {
-    if (isBillsLoading || !bills || !categories) return [];
-
-    const enriched = bills.map((bill) => {
-      const category = categories.find((cat) => cat.id == bill.category_id);
-      return {
-        ...bill,
-        category_name: category ? category.name : "Uncategorized",
-      };
-    });
-    return enriched;
+  // The API only sends a category_id, so we look up the name to show
+  function getCategoryName(categoryId: number) {
+    const category = categories.find((item) => item.id === categoryId);
+    return category ? category.name : "Uncategorized";
   }
 
-  function populateSubscriptions(): Subscription[] {
-    if (isSubscriptionsLoading || !subscriptions || !categories) return [];
+  // "...bill" copies every field of the bill, then we add category_name to it
+  const billsWithCategory = bills.map((bill) => {
+    return { ...bill, category_name: getCategoryName(bill.category_id) };
+  });
 
-    const enriched = subscriptions.map((sub) => {
-      const category = categories.find((cat) => cat.id == sub.category_id);
-      return {
-        ...sub,
-        category_name: category ? category.name : "Uncategorized",
-      };
-    });
-    const sorted = enriched.sort((a, b) => {
-      return a.name.localeCompare(b.name);
-    });
-    return sorted;
-  }
+  const budgetsWithCategory = budgets.map((budget) => {
+    return { ...budget, category_name: getCategoryName(budget.category_id) };
+  });
 
-  function populateBudgets(): Budget[] {
-    if (isBudgetsLoading || !budgets || !categories) return [];
+  const subscriptionsWithCategory = subscriptions.map((subscription) => {
+    return {
+      ...subscription,
+      category_name: getCategoryName(subscription.category_id),
+    };
+  });
+  // Sort by name, A to Z
+  subscriptionsWithCategory.sort((a, b) => a.name.localeCompare(b.name));
 
-    const enriched = budgets.map((budget) => {
-      const category = categories.find((cat) => cat.id == budget.category_id);
-      return {
-        ...budget,
-        category_name: category ? category.name : "Uncategorized",
-      };
-    });
-    return enriched;
-  }
+  // Unpaid bills that are due in the next 7 days
+  const upcomingBills = billsWithCategory.filter((bill) => {
+    const daysLeft = getDaysUntil(bill.due_date);
+    return !bill.is_paid && daysLeft >= 0 && daysLeft <= 7;
+  });
 
-  const getUserCurrency = (isoCode: string) => {
-    return (
-      currencies.find((currency) => currency.value === isoCode) || {
-        symbol: "$",
-        display: "USD",
-      }
-    );
-  };
+  let totalBills = 0;
+  bills.forEach((bill) => {
+    totalBills += Number(bill.amount);
+  });
+
+  let totalSubscriptions = 0;
+  subscriptions.forEach((subscription) => {
+    totalSubscriptions += Number(subscription.cost);
+  });
 
   return (
     <DashboardContext.Provider
       value={{
         categories,
-        setCategories,
-        categorySpendBy,
-        isSpendByLoading,
-        setCategorySpendBy,
-        userBills: {
-          totalBills: findTotalBills(),
-          bills: populateBills(),
-          upcomingBills,
-          getBills,
-          isBillsLoading,
-        },
-        userSubscriptions: {
-          totalSubscriptions: findTotalSubscriptions(),
-          subscriptions: populateSubscriptions(),
-          getSubscriptions,
-          isSubscriptionsLoading,
-        },
-        userBudgets: {
-          budgets: populateBudgets(),
-          isBudgetsLoading,
-          getBudgets,
-        },
-        currencies,
-        getUserCurrency,
-        billingCycles,
+        categorySpend,
+        isSpendLoading,
+
+        bills: billsWithCategory,
+        upcomingBills,
+        totalBills: totalBills.toFixed(2), // always 2 decimals, e.g. "12.50"
+        isBillsLoading,
+        getBills,
+
+        subscriptions: subscriptionsWithCategory,
+        totalSubscriptions: totalSubscriptions.toFixed(2),
+        isSubscriptionsLoading,
+        getSubscriptions,
+
+        budgets: budgetsWithCategory,
+        isBudgetsLoading,
+        getBudgets,
       }}
     >
-      {props.children}
+      {children}
     </DashboardContext.Provider>
   );
 }

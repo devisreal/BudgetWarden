@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
+import { useState } from "react";
 
 import {
   Drawer,
@@ -13,22 +13,13 @@ import {
 } from "../../../components/ui/drawer";
 import AddSubscriptionForm from "../forms/add-subscription-form";
 
-type AddSubscriptionDrawerProps = {
-  isAddDrawerOpen: boolean;
-  setAddDrawerIsOpen: Dispatch<SetStateAction<boolean>>;
-};
+// The "Add Subscription" button, plus the panel that slides in from the right
+export default function AddSubscriptionDrawer() {
+  const [isOpen, setIsOpen] = useState(false);
 
-export default function AddSubscriptionDrawer({
-  isAddDrawerOpen,
-  setAddDrawerIsOpen,
-}: AddSubscriptionDrawerProps) {
   return (
-    <Drawer
-      direction="right"
-      open={isAddDrawerOpen}
-      onOpenChange={setAddDrawerIsOpen}
-      className=""
-    >
+    <Drawer direction="right" open={isOpen} onOpenChange={setIsOpen}>
+      {/* asChild = use our own button instead of the default one */}
       <DrawerTrigger asChild>
         <button
           type="button"
@@ -38,20 +29,20 @@ export default function AddSubscriptionDrawer({
           Add Subscription
         </button>
       </DrawerTrigger>
-      <DrawerContent direction="right" className="">
-        <DrawerHeader className="">
+      {/* overflow-y-auto lets the form scroll when the screen is short */}
+      <DrawerContent className="overflow-y-auto">
+        <DrawerHeader>
           <DrawerTitle className="text-2xl">Add New Subscription</DrawerTitle>
           <DrawerDescription className="text-md">
             Add a new subscription
           </DrawerDescription>
         </DrawerHeader>
-        <AddSubscriptionForm setAddDrawerIsOpen={setAddDrawerIsOpen} />
-        <DrawerFooter className="">
-          <DrawerClose asChild className="">
+        <AddSubscriptionForm closeDrawer={() => setIsOpen(false)} />
+        <DrawerFooter>
+          <DrawerClose asChild>
             <button
               type="button"
               className="w-full rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-              onClick={() => setAddDrawerIsOpen(false)}
             >
               Cancel
             </button>

@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Plus } from "lucide-react";
-import { type Dispatch, type SetStateAction, useContext } from "react";
+import { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useOutletContext } from "react-router-dom";
 import { toast } from "sonner";
@@ -25,37 +25,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-import type { User } from "../../../types/domain";
-import { addUserBudgets } from "../../../utils/api";
+import type { DashboardOutletContext } from "../../../types/domain";
+import { addUserBudget } from "../../../utils/api";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
 
-type AddBudgetFormProps = {
-  showModal: boolean;
-  setShowModal: Dispatch<SetStateAction<boolean>>;
-};
-
+// The values the form holds while the user is typing
 type BudgetFormValues = {
   name: string;
-  category_id: string;
+  category_id: string; // dropdown values are always text
   amount: number;
 };
 
-const addBillFormSchema = yup
-  .object()
-  .shape({
-    name: yup.string().required("Budget name is required"),
-    category_id: yup.string().required("Category is required"),
-    amount: yup
-      .number()
-      .required("Amount is required")
-      .min(0, "Amount must be positive")
-      .typeError("Amount must be a number"),
-  })
-  .required();
+// The rules each field must pass before the form can be submitted
+const budgetFormSchema = yup.object({
+  name: yup.string().required("Budget name is required"),
+  category_id: yup.string().required("Category is required"),
+  amount: yup
+    .number()
+    .typeError("Amount must be a number")
+    .required("Amount is required")
+    .min(0, "Amount must be positive"),
+});
 
-export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
-  const [userData] = useOutletContext<[User]>();
-  const { categories, userBudgets } = useContext(DashboardContext)!;
+// The "Create Budget" button, plus the popup with the form inside it
+export default function AddBudgetForm() {
+  const [isOpen, setIsOpen] = useState(false);
+  const { userData } = useOutletContext<DashboardOutletContext>();
+  const { categories, getBudgets } = useContext(DashboardContext);
+
+  // react-hook-form keeps track of the values and errors for us:
+  //   register - connects a normal <input> to the form
+  //   setValue - changes a value ourselves (for custom inputs)
+  //   reset    - puts every field back to its default value
   const {
     register,
     handleSubmit,
@@ -68,33 +69,46 @@ export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
       category_id: "",
       amount: 0,
     },
-    mode: "onBlur",
-    resolver: yupResolver(addBillFormSchema) as never,
+    mode: "onBlur", // check a field when the user leaves it
+    resolver: yupResolver(budgetFormSchema),
   });
-  if (!categories) {
-    return <p>Loading...</p>;
-  }
 
-  const handleAddBudget = async (formValues: BudgetFormValues) => {
-    const payload = {
-      ...formValues,
+  // Only runs when every field passes the rules above
+  async function saveForm(formValues: BudgetFormValues) {
+    // The API wants the category as a number
+    const budgetData = {
+      name: formValues.name,
       category_id: Number(formValues.category_id),
+      amount: formValues.amount,
     };
 
     try {
-      const data = await addUserBudgets(payload);
+      const data = await addUserBudget(budgetData);
       toast.success(data.message);
-      setShowModal(false);
-      reset();
-      userBudgets.getBudgets();
+      getBudgets(); // refresh the list on the page
+      closePopup();
     } catch (error) {
       console.log(error);
-      //   toast.error("Error adding budget");
+      toast.error("Error adding budget");
     }
-  };
+  }
+
+  function closePopup() {
+    setIsOpen(false);
+    reset();
+  }
+
+  // Runs when the popup opens, or closes by clicking outside it or pressing Esc
+  function handleOpenChange(open: boolean) {
+    if (open) {
+      setIsOpen(true);
+    } else {
+      closePopup();
+    }
+  }
 
   return (
-    <Dialog open={showModal} onOpenChange={setShowModal}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <button
           type="button"
@@ -107,10 +121,7 @@ export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
         <DialogHeader>
           <DialogTitle>Create New Budget</DialogTitle>
         </DialogHeader>
-        <form
-          onSubmit={handleSubmit(handleAddBudget)}
-          className="space-y-4 pt-4"
-        >
+        <form onSubmit={handleSubmit(saveForm)} className="space-y-4 pt-4">
           <div className="grid items-center gap-2">
             <Label htmlFor="name">Budget name</Label>
             <Input
@@ -122,20 +133,19 @@ export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
             />
             {errors.name && (
               <small className="text-red-500 mt-1 font-medium text-xs">
-                {errors.name?.message}
+                {errors.name.message}
               </small>
             )}
           </div>
           <div className="grid gap-2">
-            <label className="text-sm font-medium">Category</label>
+            <Label htmlFor="category_id">Category</Label>
             <Select
-              id="category_id"
               defaultValue=""
-              onValueChange={(e) =>
-                setValue("category_id", e, { shouldValidate: true })
+              onValueChange={(value) =>
+                setValue("category_id", value, { shouldValidate: true })
               }
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="category_id" className="w-full">
                 <SelectValue placeholder="Select a category " />
               </SelectTrigger>
               <SelectContent>
@@ -143,7 +153,7 @@ export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
                   <SelectLabel>Categories</SelectLabel>
                   {categories.map((category) => {
                     return (
-                      <SelectItem key={category.id} value={`${category.id}`}>
+                      <SelectItem key={category.id} value={String(category.id)}>
                         {category.name}
                       </SelectItem>
                     );
@@ -151,23 +161,25 @@ export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
                 </SelectGroup>
               </SelectContent>
             </Select>
+            {errors.category_id && (
+              <small className="text-red-500 mt-1 font-medium text-xs">
+                {errors.category_id.message}
+              </small>
+            )}
           </div>
           <div className="grid items-center gap-2">
             <NumberInput
               label="Monthly Allocation"
               defaultValue={0}
-              onChange={(e) => setValue("amount", e, { shouldValidate: true })}
+              onChange={(value) =>
+                setValue("amount", value, { shouldValidate: true })
+              }
               name="amount"
-              formatOptions={{
-                style: "currency",
-                currency: `${userData.currency}`,
-              }}
-              minValue={0}
-              step={1}
+              currency={userData.currency}
             />
             {errors.amount && (
               <small className="text-red-500 mt-1 font-medium text-xs">
-                {errors.amount?.message}
+                {errors.amount.message}
               </small>
             )}
           </div>
@@ -175,13 +187,14 @@ export function AddBudgetForm({ showModal, setShowModal }: AddBudgetFormProps) {
             <button
               type="button"
               disabled={isSubmitting}
-              onClick={() => setShowModal(false)}
+              onClick={closePopup}
               className="rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
+              disabled={isSubmitting}
               className="rounded-md bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800"
             >
               {isSubmitting ? "Creating budget..." : "Create Budget"}

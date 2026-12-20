@@ -3,21 +3,19 @@ import { useOutletContext } from "react-router-dom";
 
 import { Card } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
-import type { User } from "../../../types/domain";
+import type { DashboardOutletContext } from "../../../types/domain";
 import { DashboardContext } from "../contexts/dashboard-context";
+import { getUserCurrency } from "../data/options";
 
+// The "Spending by category" box on the dashboard (it only counts paid bills)
 export default function SpendingByCategory() {
-  const [userData] = useOutletContext<[User]>();
-  const { isSpendByLoading, categorySpendBy, getUserCurrency } =
-    useContext(DashboardContext)!;
+  const { userData } = useOutletContext<DashboardOutletContext>();
+  const { categorySpend, isSpendLoading } = useContext(DashboardContext);
+  const userCurrency = getUserCurrency(userData.currency);
 
-  const userCurrency = getUserCurrency(userData.currency ?? "USD");
-
-  if (isSpendByLoading || !categorySpendBy) {
+  if (isSpendLoading) {
     return <p>Loading...</p>;
   }
-
-  const totalSpending = categorySpendBy.grandTotal;
 
   return (
     <Card className="w-full lg:w-4/6 p-4">
@@ -29,13 +27,13 @@ export default function SpendingByCategory() {
         <div className="space-y-1">
           <h2 className="text-4xl font-bold text-gray-900">
             {userCurrency.symbol}
-            {totalSpending.toLocaleString()}
+            {categorySpend.grandTotal.toLocaleString()}
           </h2>
         </div>
 
         <div className="space-y-4">
-          {categorySpendBy.categories.map((item) => (
-            <div key={item.category} className="space-y-2">
+          {categorySpend.categories.map((item) => (
+            <div key={item.name} className="space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">{item.name}</span>
                 <span className="text-gray-800 font-medium">

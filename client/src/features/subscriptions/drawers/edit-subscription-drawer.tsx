@@ -18,18 +18,15 @@ type EditSubscriptionDrawerProps = {
   subscription: Subscription;
 };
 
+// The pencil button, plus the panel that slides in from the right
 export default function EditSubscriptionDrawer({
   subscription,
 }: EditSubscriptionDrawerProps) {
-  const [isEditDrawerOpen, setEditDrawerIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Drawer
-      direction="right"
-      open={isEditDrawerOpen}
-      onOpenChange={setEditDrawerIsOpen}
-      className=""
-    >
+    <Drawer direction="right" open={isOpen} onOpenChange={setIsOpen}>
+      {/* asChild = use our own button instead of the default one */}
       <DrawerTrigger asChild>
         <button
           type="button"
@@ -38,8 +35,9 @@ export default function EditSubscriptionDrawer({
           <Pencil />
         </button>
       </DrawerTrigger>
-      <DrawerContent direction="right" className="">
-        <DrawerHeader className="">
+      {/* overflow-y-auto lets the form scroll when the screen is short */}
+      <DrawerContent className="overflow-y-auto">
+        <DrawerHeader>
           <DrawerTitle className="text-2xl">
             Edit Subscription: {subscription.name}
           </DrawerTitle>
@@ -49,14 +47,13 @@ export default function EditSubscriptionDrawer({
         </DrawerHeader>
         <EditSubscriptionForm
           subscription={subscription}
-          setEditDrawerIsOpen={setEditDrawerIsOpen}
+          closeDrawer={() => setIsOpen(false)}
         />
-        <DrawerFooter className="">
-          <DrawerClose asChild className="">
+        <DrawerFooter>
+          <DrawerClose asChild>
             <button
               type="button"
               className="w-full rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-              onClick={() => setEditDrawerIsOpen(false)}
             >
               Cancel
             </button>

@@ -1,14 +1,16 @@
+// A month calendar for picking a date.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { DayPicker } from "react-day-picker";
 import type { ComponentProps } from "react";
+import { DayPicker } from "react-day-picker";
 
 import { cn } from "../../lib/utils";
 import { buttonVariants } from "./button";
 
-type CalendarProps = ComponentProps<typeof DayPicker> & {
-  id?: string;
-  name?: string;
-};
+type CalendarProps = ComponentProps<typeof DayPicker>;
 
 function Calendar({
   className,

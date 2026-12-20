@@ -1,5 +1,8 @@
-"use client";
-
+// The building blocks of the dashboard sidebar.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
@@ -34,7 +37,17 @@ const SIDEBAR_WIDTH_MOBILE = "20rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
-const SidebarContext = React.createContext(null);
+type SidebarContextValue = {
+  state: string; // "expanded" or "collapsed"
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  isMobile: boolean;
+  openMobile: boolean;
+  setOpenMobile: (open: boolean) => void;
+  toggleSidebar: () => void;
+};
+
+const SidebarContext = React.createContext<SidebarContextValue | null>(null);
 
 function useSidebar() {
   const context = React.useContext(SidebarContext);
@@ -66,8 +79,7 @@ function SidebarProvider({
   const [_open, _setOpen] = React.useState(defaultOpen);
   const open = openProp ?? _open;
   const setOpen = React.useCallback(
-    (value) => {
-      const openState = typeof value === "function" ? value(open) : value;
+    (openState: boolean) => {
       if (setOpenProp) {
         setOpenProp(openState);
       } else {
@@ -77,13 +89,17 @@ function SidebarProvider({
       // This sets the cookie to keep the sidebar state.
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
-    [setOpenProp, open],
+    [setOpenProp],
   );
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-  }, [isMobile, setOpen, setOpenMobile]);
+    if (isMobile) {
+      setOpenMobile(!openMobile);
+    } else {
+      setOpen(!open);
+    }
+  }, [isMobile, open, openMobile, setOpen]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -125,9 +141,9 @@ function SidebarProvider({
           data-slot="sidebar-wrapper"
           style={
             {
-            "--sidebar-width": SIDEBAR_WIDTH,
-            "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-            ...style,
+              "--sidebar-width": SIDEBAR_WIDTH,
+              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+              ...style,
             } as CSSProperties
           }
           className={cn(
@@ -300,7 +316,10 @@ function SidebarRail({ className, ...props }) {
   );
 }
 
-function SidebarInset({ className, ...props }: ComponentPropsWithoutRef<"main">) {
+function SidebarInset({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"main">) {
   return (
     <main
       data-slot="sidebar-inset"
@@ -325,7 +344,10 @@ function SidebarInput({ className, ...props }) {
   );
 }
 
-function SidebarHeader({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+function SidebarHeader({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       data-slot="sidebar-header"
@@ -336,7 +358,10 @@ function SidebarHeader({ className, ...props }: ComponentPropsWithoutRef<"div">)
   );
 }
 
-function SidebarFooter({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+function SidebarFooter({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       data-slot="sidebar-footer"
@@ -361,7 +386,10 @@ function SidebarSeparator({
   );
 }
 
-function SidebarContent({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+function SidebarContent({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       data-slot="sidebar-content"
@@ -375,7 +403,10 @@ function SidebarContent({ className, ...props }: ComponentPropsWithoutRef<"div">
   );
 }
 
-function SidebarGroup({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+function SidebarGroup({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       data-slot="sidebar-group"
@@ -459,7 +490,10 @@ function SidebarMenu({ className, ...props }: ComponentPropsWithoutRef<"ul">) {
   );
 }
 
-function SidebarMenuItem({ className, ...props }: ComponentPropsWithoutRef<"li">) {
+function SidebarMenuItem({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"li">) {
   return (
     <li
       data-slot="sidebar-menu-item"
@@ -585,7 +619,10 @@ function SidebarMenuAction({
   );
 }
 
-function SidebarMenuBadge({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+function SidebarMenuBadge({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       data-slot="sidebar-menu-badge"
@@ -642,7 +679,10 @@ function SidebarMenuSkeleton({
   );
 }
 
-function SidebarMenuSub({ className, ...props }: ComponentPropsWithoutRef<"ul">) {
+function SidebarMenuSub({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"ul">) {
   return (
     <ul
       data-slot="sidebar-menu-sub"
@@ -657,7 +697,10 @@ function SidebarMenuSub({ className, ...props }: ComponentPropsWithoutRef<"ul">)
   );
 }
 
-function SidebarMenuSubItem({ className, ...props }: ComponentPropsWithoutRef<"li">) {
+function SidebarMenuSubItem({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"li">) {
   return (
     <li
       data-slot="sidebar-menu-sub-item"

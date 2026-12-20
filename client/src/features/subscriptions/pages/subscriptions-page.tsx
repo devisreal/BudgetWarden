@@ -1,14 +1,14 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 
-import AddSubscriptionDrawer from "../drawers/add-subscription-drawer";
 import EmptyState from "../../../components/empty-state/empty-state";
-import SubscriptionsTable from "../components/subscriptions-table";
 import { Skeleton } from "../../../components/ui/skeleton";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
+import SubscriptionsTable from "../components/subscriptions-table";
+import AddSubscriptionDrawer from "../drawers/add-subscription-drawer";
 
 export default function SubscriptionsPage() {
-  const { userSubscriptions } = useContext(DashboardContext)!;
-  const [isAddDrawerOpen, setAddDrawerIsOpen] = useState(false);
+  const { subscriptions, isSubscriptionsLoading } =
+    useContext(DashboardContext);
 
   return (
     <div className="sm:px-4 py-6">
@@ -22,30 +22,26 @@ export default function SubscriptionsPage() {
           </p>
         </div>
 
-        <AddSubscriptionDrawer
-          isAddDrawerOpen={isAddDrawerOpen}
-          setAddDrawerIsOpen={setAddDrawerIsOpen}
-        />
+        <AddSubscriptionDrawer />
       </div>
 
       <div className="mt-4">
-        {!userSubscriptions.isSubscriptionsLoading ? (
-          userSubscriptions.subscriptions.length > 0 ? (
-            <SubscriptionsTable />
-          ) : (
-            <EmptyState
-              title="No subscriptions"
-              message="You have no subscriptions"
-            />
-          )
-        ) : (
-          <Skeleton className=" w-full bg-gray-100 rounded-xl p-3 space-y-3">
-            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg"></Skeleton>
-            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg"></Skeleton>
-            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg"></Skeleton>
-            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg"></Skeleton>
-            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg"></Skeleton>
+        {/* Loading? Show the grey boxes. Nothing to show? Say so. Otherwise show the list. */}
+        {isSubscriptionsLoading ? (
+          <Skeleton className="w-full bg-gray-100 rounded-xl p-3 space-y-3">
+            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg" />
+            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg" />
+            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg" />
+            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg" />
+            <Skeleton className="h-8 w-full bg-gray-200 rounded-lg" />
           </Skeleton>
+        ) : subscriptions.length === 0 ? (
+          <EmptyState
+            title="No subscriptions"
+            message="You have no subscriptions"
+          />
+        ) : (
+          <SubscriptionsTable />
         )}
       </div>
     </div>

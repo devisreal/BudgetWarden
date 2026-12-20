@@ -1,14 +1,16 @@
-import { Drawer as DrawerPrimitive } from "vaul";
+// A panel that slides in from the side of the screen.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import type { CSSProperties, ComponentPropsWithoutRef } from "react";
+import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "../../lib/utils";
 
-type DrawerProps = ComponentPropsWithoutRef<typeof DrawerPrimitive.Root> & {
-  className?: string;
-};
-
-function Drawer({ className, ...props }: DrawerProps) {
-  void className;
+function Drawer({
+  ...props
+}: ComponentPropsWithoutRef<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
 }
 
@@ -26,9 +28,7 @@ function DrawerPortal({
 
 function DrawerClose({
   ...props
-}: ComponentPropsWithoutRef<typeof DrawerPrimitive.Close> & {
-  className?: string;
-}) {
+}: ComponentPropsWithoutRef<typeof DrawerPrimitive.Close>) {
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
 }
 
@@ -52,9 +52,7 @@ function DrawerContent({
   className,
   children,
   ...props
-}: ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
-  direction?: "top" | "bottom" | "left" | "right";
-}) {
+}: ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>) {
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />

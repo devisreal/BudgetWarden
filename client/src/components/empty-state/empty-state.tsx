@@ -3,6 +3,7 @@ type EmptyStateProps = {
   message: string;
 };
 
+// Shown in place of a list when there is nothing in it
 export default function EmptyState({ title, message }: EmptyStateProps) {
   return (
     <div className="flex h-80 flex-col justify-center items-center max-w-sm mx-auto text-center">

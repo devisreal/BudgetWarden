@@ -1,306 +1,256 @@
-import axios, { type AxiosResponse } from "axios";
+// Every request to the backend lives in this file, so components never need to
+// know about URLs or tokens.
+//
+// How to read a request:
+//   axios.get<Bill[]>(url, config)
+// The <Bill[]> part tells TypeScript "the response data is a list of bills".
+import axios from "axios";
 
 import type {
   Bill,
   Budget,
   Category,
-  CategorySpend,
+  CategorySpendSummary,
   Subscription,
   User,
 } from "../types/domain";
 
-type ApiMessageResponse = {
-  success?: boolean;
-  message?: string;
-};
+// ---------- What we SEND to the API ----------
 
-type AuthResponse = ApiMessageResponse & {
-  authToken: string;
-};
-
-type ProfileResponse = ApiMessageResponse & {
-  user: User;
-};
-
-type AuthValidationResponse = {
-  isValid: boolean;
-};
-
-type CategorySpendSummary = {
-  grandTotal: number | string;
-  categories: CategorySpend[];
-};
-
-type RegisterFormValues = {
+type RegisterData = {
   username: string;
   email: string;
   password: string;
 };
 
-type LoginFormValues = {
+type LoginData = {
   email: string;
   password: string;
 };
 
-type EditProfileFormValues = Partial<
-  Pick<
-    User,
-    "first_name" | "last_name" | "username" | "email" | "currency" | "income"
-  >
->;
+type ProfileData = {
+  first_name: string;
+  last_name: string;
+  username: string;
+  email: string;
+  currency: string;
+  income: number;
+};
 
-type BillFormValues = Partial<
-  Pick<Bill, "category_id" | "name" | "amount" | "due_date" | "is_paid">
->;
+type BillData = {
+  name: string;
+  category_id: number;
+  amount: number;
+  due_date: string;
+  is_paid: boolean;
+};
 
-type SubscriptionFormValues = Partial<
-  Pick<
-    Subscription,
-    | "category_id"
-    | "name"
-    | "cost"
-    | "billing_cycle"
-    | "renewal_date"
-    | "is_active"
-  >
->;
+type SubscriptionData = {
+  name: string;
+  category_id: number;
+  cost: number;
+  billing_cycle: string;
+  renewal_date: string;
+  is_active: boolean;
+};
 
-type BudgetFormValues = Partial<
-  Pick<Budget, "category_id" | "name" | "amount">
->;
+type BudgetData = {
+  name: string;
+  category_id: number;
+  amount: number;
+};
 
-const apiBaseUrl: string = import.meta.env.VITE_API_BASE_URL;
+// ---------- What the API sends BACK ----------
 
-const authHeaders = () => ({
-  authorization: `Bearer ${localStorage.getItem("authToken")}`,
-});
+type AuthResponse = {
+  message: string;
+  authToken: string;
+};
 
-const userRegister = async (
-  formValues: RegisterFormValues,
-): Promise<AuthResponse> => {
-  const { data } = await axios.post<AuthResponse>(
+type ProfileResponse = {
+  user: User;
+};
+
+type MessageResponse = {
+  message: string;
+};
+
+type ValidateResponse = {
+  isValid: boolean;
+};
+
+// ---------- Helpers ----------
+
+// Comes from the .env file, e.g. http://localhost:8000/api
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+
+// Logged-in requests must send the token we saved when the user signed in.
+// This is a function so that it reads the newest token every time.
+function getAuthConfig() {
+  const token = localStorage.getItem("authToken");
+  return { headers: { authorization: `Bearer ${token}` } };
+}
+
+// ---------- Auth and profile ----------
+
+export async function userRegister(formData: RegisterData) {
+  const response = await axios.post<AuthResponse>(
     `${apiBaseUrl}/auth/register`,
-    {
-      username: formValues.username,
-      email: formValues.email,
-      password: formValues.password,
-    },
+    formData,
   );
-  return data;
-};
+  return response.data;
+}
 
-const userLogin = async (
-  formValues: LoginFormValues,
-): Promise<AuthResponse> => {
-  const { data } = await axios.post<AuthResponse>(
+export async function userLogin(formData: LoginData) {
+  const response = await axios.post<AuthResponse>(
     `${apiBaseUrl}/auth/login`,
-    formValues,
+    formData,
   );
-  return data;
-};
+  return response.data;
+}
 
-const getUserData = async (): Promise<ProfileResponse> => {
-  const { data } = await axios.get<ProfileResponse>(
+// Asks the API whether the saved token still works
+export async function validateAuth() {
+  const response = await axios.get<ValidateResponse>(
+    `${apiBaseUrl}/auth/validate`,
+    getAuthConfig(),
+  );
+  return response.data;
+}
+
+export async function getUserData() {
+  const response = await axios.get<ProfileResponse>(
     `${apiBaseUrl}/auth/profile`,
-    {
-      headers: authHeaders(),
-    },
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const editUserProfile = async (
-  formValues: EditProfileFormValues,
-): Promise<ProfileResponse> => {
-  const { data } = await axios.put<ProfileResponse>(
+export async function editUserProfile(formData: ProfileData) {
+  const response = await axios.put<MessageResponse>(
     `${apiBaseUrl}/auth/profile/edit`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+    formData,
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const getCategories = async (): Promise<Category[]> => {
-  const { data } = await axios.get<Category[]>(`${apiBaseUrl}/categories`, {
-    headers: authHeaders(),
-  });
-  return data;
-};
+// ---------- Categories ----------
 
-const getSpendByCategory = async (): Promise<CategorySpendSummary> => {
-  const { data } = await axios.get<CategorySpendSummary>(
+export async function getCategories() {
+  const response = await axios.get<Category[]>(
+    `${apiBaseUrl}/categories`,
+    getAuthConfig(),
+  );
+  return response.data;
+}
+
+export async function getSpendByCategory() {
+  const response = await axios.get<CategorySpendSummary>(
     `${apiBaseUrl}/categories/spend-by-category`,
-    {
-      headers: authHeaders(),
-    },
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const getUserBills = async (): Promise<Bill[]> => {
-  const { data } = await axios.get<Bill[]>(`${apiBaseUrl}/bills`, {
-    headers: authHeaders(),
-  });
-  return data;
-};
+// ---------- Bills ----------
 
-const addBill = async (
-  formValues: BillFormValues,
-): Promise<ApiMessageResponse> => {
-  const { data } = await axios.post<ApiMessageResponse>(
+export async function getUserBills() {
+  const response = await axios.get<Bill[]>(
     `${apiBaseUrl}/bills`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const editBill = async (
-  formValues: BillFormValues,
-  billSlug: string,
-): Promise<ApiMessageResponse> => {
-  const { data } = await axios.put<ApiMessageResponse>(
-    `${apiBaseUrl}/bills/${billSlug}`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+export async function addBill(formData: BillData) {
+  const response = await axios.post<MessageResponse>(
+    `${apiBaseUrl}/bills`,
+    formData,
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const deleteBill = async (
-  slug: string,
-): Promise<AxiosResponse<ApiMessageResponse>> => {
-  return axios.delete<ApiMessageResponse>(`${apiBaseUrl}/bills/${slug}`, {
-    headers: authHeaders(),
-  });
-};
+export async function editBill(formData: BillData, slug: string) {
+  const response = await axios.put<MessageResponse>(
+    `${apiBaseUrl}/bills/${slug}`,
+    formData,
+    getAuthConfig(),
+  );
+  return response.data;
+}
 
-const getUserSubscriptions = async (): Promise<Subscription[]> => {
-  const { data } = await axios.get<Subscription[]>(
+// The delete requests return nothing. If one fails, axios throws an error and
+// the component's "catch" block deals with it.
+export async function deleteBill(slug: string) {
+  await axios.delete(`${apiBaseUrl}/bills/${slug}`, getAuthConfig());
+}
+
+// ---------- Subscriptions ----------
+
+export async function getUserSubscriptions() {
+  const response = await axios.get<Subscription[]>(
     `${apiBaseUrl}/subscriptions`,
-    {
-      headers: authHeaders(),
-    },
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const addUserSubscriptions = async (
-  formValues: SubscriptionFormValues,
-): Promise<ApiMessageResponse> => {
-  const { data } = await axios.post<ApiMessageResponse>(
+export async function addUserSubscription(formData: SubscriptionData) {
+  const response = await axios.post<MessageResponse>(
     `${apiBaseUrl}/subscriptions`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+    formData,
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const editUserSubscriptions = async (
-  formValues: SubscriptionFormValues,
+export async function editUserSubscription(
+  formData: SubscriptionData,
   slug: string,
-): Promise<ApiMessageResponse> => {
-  const { data } = await axios.put<ApiMessageResponse>(
+) {
+  const response = await axios.put<MessageResponse>(
     `${apiBaseUrl}/subscriptions/${slug}`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+    formData,
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const deleteUserSubscription = async (
-  slug: string,
-): Promise<AxiosResponse<ApiMessageResponse>> => {
-  return axios.delete<ApiMessageResponse>(
-    `${apiBaseUrl}/subscriptions/${slug}`,
-    {
-      headers: authHeaders(),
-    },
-  );
-};
+export async function deleteUserSubscription(slug: string) {
+  await axios.delete(`${apiBaseUrl}/subscriptions/${slug}`, getAuthConfig());
+}
 
-const getUserBudgets = async (): Promise<Budget[]> => {
-  const { data } = await axios.get<Budget[]>(`${apiBaseUrl}/budgets`, {
-    headers: authHeaders(),
-  });
-  return data;
-};
+// ---------- Budgets ----------
 
-const addUserBudgets = async (
-  formValues: BudgetFormValues,
-): Promise<ApiMessageResponse> => {
-  const { data } = await axios.post<ApiMessageResponse>(
+export async function getUserBudgets() {
+  const response = await axios.get<Budget[]>(
     `${apiBaseUrl}/budgets`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const editUserBudgets = async (
-  formValues: BudgetFormValues,
-  slug: string,
-): Promise<ApiMessageResponse> => {
-  const { data } = await axios.put<ApiMessageResponse>(
+export async function addUserBudget(formData: BudgetData) {
+  const response = await axios.post<MessageResponse>(
+    `${apiBaseUrl}/budgets`,
+    formData,
+    getAuthConfig(),
+  );
+  return response.data;
+}
+
+// Not used by any page yet, but the API supports it
+export async function editUserBudget(formData: BudgetData, slug: string) {
+  const response = await axios.put<MessageResponse>(
     `${apiBaseUrl}/budgets/${slug}`,
-    formValues,
-    {
-      headers: authHeaders(),
-    },
+    formData,
+    getAuthConfig(),
   );
-  return data;
-};
+  return response.data;
+}
 
-const deleteUserBudget = async (
-  slug: string,
-): Promise<AxiosResponse<ApiMessageResponse>> => {
-  return axios.delete<ApiMessageResponse>(`${apiBaseUrl}/budgets/${slug}`, {
-    headers: authHeaders(),
-  });
-};
-
-const validateAuth = async (): Promise<
-  AxiosResponse<AuthValidationResponse> | false
-> => {
-  if (!localStorage.getItem("authToken")) {
-    return false;
-  }
-
-  return axios.get<AuthValidationResponse>(`${apiBaseUrl}/auth/validate`, {
-    headers: authHeaders(),
-  });
-};
-
-export {
-  userRegister,
-  userLogin,
-  getUserData,
-  editUserProfile,
-  getCategories,
-  getSpendByCategory,
-  getUserBills,
-  addBill,
-  editBill,
-  deleteBill,
-  getUserSubscriptions,
-  editUserSubscriptions,
-  addUserSubscriptions,
-  deleteUserSubscription,
-  getUserBudgets,
-  editUserBudgets,
-  addUserBudgets,
-  deleteUserBudget,
-  validateAuth,
-};
+export async function deleteUserBudget(slug: string) {
+  await axios.delete(`${apiBaseUrl}/budgets/${slug}`, getAuthConfig());
+}

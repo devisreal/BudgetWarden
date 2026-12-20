@@ -1,11 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { format } from "date-fns";
-import {
-  type Dispatch,
-  type SetStateAction,
-  useContext,
-  useState,
-} from "react";
+import { useContext } from "react";
 import { useForm } from "react-hook-form";
 import { useOutletContext } from "react-router-dom";
 import { toast } from "sonner";
@@ -25,95 +20,98 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-import type { Category, User } from "../../../types/domain";
-import { addUserSubscriptions } from "../../../utils/api";
+import { getStartOfToday } from "../../../lib/dates";
+import type { DashboardOutletContext } from "../../../types/domain";
+import { addUserSubscription } from "../../../utils/api";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
+import { billingCycles } from "../../dashboard/data/options";
 
 type AddSubscriptionFormProps = {
-  setAddDrawerIsOpen: Dispatch<SetStateAction<boolean>>;
+  closeDrawer: () => void;
 };
 
+// The values the form holds while the user is typing
 type SubscriptionFormValues = {
   name: string;
-  category_id: string;
+  category_id: string; // dropdown values are always text
   billing_cycle: string;
   cost: number;
   renewal_date: Date;
   is_active: boolean;
 };
 
-const addSubscriptionFormSchema = yup
-  .object()
-  .shape({
-    name: yup.string().required("Subscription name is required"),
-    category_id: yup.string().required("Category is required"),
-    billing_cycle: yup.string().required("Billing Cycle is required"),
-    cost: yup
-      .number()
-      .required("Cost is required")
-      .min(0, "Cost must be positive")
-      .typeError("Cost must be a number"),
-    renewal_date: yup
-      .date()
-      .required("Renewal date is required")
-      .min(new Date(), "Renewal date cannot be in the past")
-      .typeError("Please enter a valid date"),
-    is_active: yup.boolean().default(false),
-  })
-  .required();
+// The rules each field must pass before the form can be submitted
+const subscriptionFormSchema = yup.object({
+  name: yup.string().required("Subscription name is required"),
+  category_id: yup.string().required("Category is required"),
+  billing_cycle: yup.string().required("Billing cycle is required"),
+  cost: yup
+    .number()
+    .typeError("Cost must be a number")
+    .required("Cost is required")
+    .min(0, "Cost must be positive"),
+  renewal_date: yup
+    .date()
+    .typeError("Please enter a valid date")
+    .required("Renewal date is required")
+    .min(getStartOfToday(), "Renewal date cannot be in the past"),
+  is_active: yup.boolean().required(),
+});
 
 export default function AddSubscriptionForm({
-  setAddDrawerIsOpen,
+  closeDrawer,
 }: AddSubscriptionFormProps) {
+  const { userData } = useOutletContext<DashboardOutletContext>();
+  const { categories, getSubscriptions } = useContext(DashboardContext);
+
+  // react-hook-form keeps track of the values and errors for us:
+  //   register - connects a normal <input> to the form
+  //   setValue - changes a value ourselves
+  //   watch    - reads the current value, and updates the page when it changes
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
     watch,
     setValue,
-    reset,
   } = useForm<SubscriptionFormValues>({
     defaultValues: {
       name: "",
       category_id: "",
       billing_cycle: "",
       cost: 0,
-      is_active: true,
       renewal_date: new Date(),
+      is_active: true,
     },
-    mode: "onBlur",
-    resolver: yupResolver(addSubscriptionFormSchema) as never,
+    mode: "onBlur", // check a field when the user leaves it
+    resolver: yupResolver(subscriptionFormSchema),
   });
 
-  const [date, setDate] = useState(new Date());
-  const { categories, userSubscriptions, billingCycles } =
-    useContext(DashboardContext)!;
-  const [userData] = useOutletContext<[User]>();
-
-  const handleAddSubscription = async (formValues: SubscriptionFormValues) => {
-    const payload = {
-      ...formValues,
+  // Only runs when every field passes the rules above
+  async function saveForm(formValues: SubscriptionFormValues) {
+    // The API wants the category as a number and the date as text
+    const subscriptionData = {
+      name: formValues.name,
       category_id: Number(formValues.category_id),
+      billing_cycle: formValues.billing_cycle,
+      cost: formValues.cost,
       renewal_date: format(formValues.renewal_date, "yyyy/MM/dd"),
+      is_active: formValues.is_active,
     };
 
     try {
-      const data = await addUserSubscriptions(payload);
+      const data = await addUserSubscription(subscriptionData);
       toast.success(data.message);
-      reset();
-      userSubscriptions.getSubscriptions();
-      setAddDrawerIsOpen(false);
+      getSubscriptions(); // refresh the list on the page
+      closeDrawer();
     } catch (error) {
       console.log(error);
-      toast.error("Error adding bill");
+      toast.error("Error adding subscription");
     }
-  };
+  }
 
   return (
-    <form
-      onSubmit={handleSubmit(handleAddSubscription)}
-      className="p-4 py-2 space-y-4"
-    >
+    <form onSubmit={handleSubmit(saveForm)} className="p-4 py-2 space-y-4">
       <div className="grid w-full max-w-sm items-center gap-2">
         <Label htmlFor="name">Subscription name</Label>
         <Input
@@ -125,29 +123,30 @@ export default function AddSubscriptionForm({
         />
         {errors.name && (
           <small className="text-red-500 mt-1 font-medium text-xs">
-            {errors.name?.message}
+            {errors.name.message}
           </small>
         )}
       </div>
 
+      {/* Select, NumberInput, Calendar and Checkbox are custom components, so
+          "register" does not work on them. We call setValue ourselves. */}
       <div className="grid w-full max-w-sm items-center gap-2">
         <Label htmlFor="category">Category</Label>
         <Select
-          id="category"
           defaultValue=""
-          onValueChange={(e) =>
-            setValue("category_id", e, { shouldValidate: true })
+          onValueChange={(value) =>
+            setValue("category_id", value, { shouldValidate: true })
           }
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="category" className="w-full">
             <SelectValue placeholder="Select a category " />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
               <SelectLabel>Categories</SelectLabel>
-              {(categories as Category[]).map((category) => {
+              {categories.map((category) => {
                 return (
-                  <SelectItem key={category.id} value={`${category.id}`}>
+                  <SelectItem key={category.id} value={String(category.id)}>
                     {category.name}
                   </SelectItem>
                 );
@@ -157,7 +156,7 @@ export default function AddSubscriptionForm({
         </Select>
         {errors.category_id && (
           <small className="text-red-500 mt-1 font-medium text-xs">
-            {errors.category_id?.message}
+            {errors.category_id.message}
           </small>
         )}
       </div>
@@ -165,13 +164,12 @@ export default function AddSubscriptionForm({
       <div className="grid w-full max-w-sm items-center gap-2">
         <Label htmlFor="billing_cycle">Billing Cycle</Label>
         <Select
-          id="billing_cycle"
           defaultValue=""
-          onValueChange={(e) =>
-            setValue("billing_cycle", e, { shouldValidate: true })
+          onValueChange={(value) =>
+            setValue("billing_cycle", value, { shouldValidate: true })
           }
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="billing_cycle" className="w-full">
             <SelectValue placeholder="Select a billing cycle " />
           </SelectTrigger>
           <SelectContent>
@@ -179,7 +177,7 @@ export default function AddSubscriptionForm({
               <SelectLabel>Cycles</SelectLabel>
               {billingCycles.map((cycle) => {
                 return (
-                  <SelectItem key={cycle.id} value={`${cycle.value}`}>
+                  <SelectItem key={cycle.value} value={cycle.value}>
                     {cycle.displayName}
                   </SelectItem>
                 );
@@ -189,7 +187,7 @@ export default function AddSubscriptionForm({
         </Select>
         {errors.billing_cycle && (
           <small className="text-red-500 mt-1 font-medium text-xs">
-            {errors.billing_cycle?.message}
+            {errors.billing_cycle.message}
           </small>
         )}
       </div>
@@ -198,18 +196,15 @@ export default function AddSubscriptionForm({
         <NumberInput
           label="Cost"
           defaultValue={0}
-          onChange={(e) => setValue("cost", e, { shouldValidate: true })}
+          onChange={(value) =>
+            setValue("cost", value, { shouldValidate: true })
+          }
           name="cost"
-          formatOptions={{
-            style: "currency",
-            currency: `${userData.currency}`,
-          }}
-          minValue={0}
-          step={1}
+          currency={userData.currency}
         />
         {errors.cost && (
           <small className="text-red-500 mt-1 font-medium text-xs">
-            {errors.cost?.message}
+            {errors.cost.message}
           </small>
         )}
       </div>
@@ -218,21 +213,19 @@ export default function AddSubscriptionForm({
         <Label htmlFor="renewal_date">Renewal Date</Label>
         <Calendar
           id="renewal_date"
-          selected={date}
           mode="single"
-          name="renewal_date"
+          selected={watch("renewal_date")}
           className="rounded-md border shadow w-full mx-auto"
-          onSelect={(e) => {
-            if (!e) return;
-            setValue("renewal_date", e, {
-              shouldValidate: true,
-            });
-            setDate(e);
+          onSelect={(day) => {
+            // "day" is empty when the selected day is clicked again
+            if (day) {
+              setValue("renewal_date", day, { shouldValidate: true });
+            }
           }}
         />
         {errors.renewal_date && (
           <small className="text-red-500 mt-1 font-medium text-xs">
-            {errors.renewal_date?.message}
+            {errors.renewal_date.message}
           </small>
         )}
       </div>
@@ -241,12 +234,7 @@ export default function AddSubscriptionForm({
         <Checkbox
           id="is_active"
           checked={watch("is_active")}
-          onCheckedChange={(e) =>
-            setValue("is_active", Boolean(e), {
-              shouldValidate: true,
-            })
-          }
-          {...register("is_active")}
+          onCheckedChange={(checked) => setValue("is_active", checked === true)}
         />
 
         <label
@@ -258,7 +246,7 @@ export default function AddSubscriptionForm({
 
         {errors.is_active && (
           <small className="text-red-500 mt-1 font-medium text-xs">
-            {errors.is_active?.message}
+            {errors.is_active.message}
           </small>
         )}
       </div>

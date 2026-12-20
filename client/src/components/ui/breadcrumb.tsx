@@ -1,3 +1,8 @@
+// The "israel > Bills" trail at the top of the dashboard.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -8,7 +13,10 @@ function Breadcrumb({ ...props }: ComponentPropsWithoutRef<"nav">) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
 }
 
-function BreadcrumbList({ className, ...props }: ComponentPropsWithoutRef<"ol">) {
+function BreadcrumbList({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"ol">) {
   return (
     <ol
       data-slot="breadcrumb-list"
@@ -21,7 +29,10 @@ function BreadcrumbList({ className, ...props }: ComponentPropsWithoutRef<"ol">)
   );
 }
 
-function BreadcrumbItem({ className, ...props }: ComponentPropsWithoutRef<"li">) {
+function BreadcrumbItem({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"li">) {
   return (
     <li
       data-slot="breadcrumb-item"

@@ -6,11 +6,11 @@ import {
   ListChecks,
   LogOut,
   RefreshCcw,
-  User,
+  UserIcon,
 } from "lucide-react";
-import type { ComponentPropsWithoutRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
+import type { User } from "../types/domain";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,8 +29,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "./ui/sidebar";
-import type { User as UserType } from "../types/domain";
 
+// The links in the sidebar. To add a page, add another item here.
 const items = [
   {
     title: "Dashboard",
@@ -54,23 +54,25 @@ const items = [
   },
 ];
 
-type AppSidebarProps = ComponentPropsWithoutRef<typeof Sidebar> & {
-  userdata: Partial<UserType>;
+type AppSidebarProps = {
+  userData: User;
 };
 
-export function AppSidebar({ userdata, ...props }: AppSidebarProps) {
+export function AppSidebar({ userData }: AppSidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
+  // Logging out just means forgetting the token. Reloading clears any data
+  // that is still in memory.
+  function handleLogout() {
     localStorage.removeItem("authToken");
     navigate("/");
     window.location.reload();
-  };
+  }
 
   return (
-    <Sidebar {...props}>
-      <SidebarHeader className={"p-4"}>
+    <Sidebar variant="inset">
+      <SidebarHeader className="p-4">
         <Link to="/user/dashboard" className="font-title font-bold text-2xl">
           Budget Warden
         </Link>
@@ -80,30 +82,36 @@ export function AppSidebar({ userdata, ...props }: AppSidebarProps) {
           <SidebarGroupLabel>Application</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location.pathname === item.url}
-                    className={"p-3 text-md py-5 transition duration-150"}
-                  >
-                    <Link to={item.url}>
-                      <div
-                        className={`mr-3  p-1 rounded ${location.pathname === item.url ? "bg-emerald-100" : "bg-gray-100"}`}
-                      >
-                        <item.icon
-                          className={`size-5 ${location.pathname === item.url ? "text-emerald-500" : ""}`}
-                        />
-                      </div>
-                      <span
-                        className={`${location.pathname === item.url ? "text-emerald-700" : ""} font-medium`}
-                      >
-                        {item.title}
-                      </span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {items.map((item) => {
+                const isActive = location.pathname === item.url;
+                // Saved with a capital letter so we can use it as <Icon />
+                const Icon = item.icon;
+
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      className="p-3 text-md py-5 transition duration-150"
+                    >
+                      <Link to={item.url}>
+                        <div
+                          className={`mr-3  p-1 rounded ${isActive ? "bg-emerald-100" : "bg-gray-100"}`}
+                        >
+                          <Icon
+                            className={`size-5 ${isActive ? "text-emerald-500" : ""}`}
+                          />
+                        </div>
+                        <span
+                          className={`${isActive ? "text-emerald-700" : ""} font-medium`}
+                        >
+                          {item.title}
+                        </span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -114,8 +122,8 @@ export function AppSidebar({ userdata, ...props }: AppSidebarProps) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="font-medium">
-                  <User strokeWidth={2} />
-                  {userdata.first_name ? userdata.first_name : userdata.username}
+                  <UserIcon strokeWidth={2} />
+                  {userData.first_name || userData.username}
                   <ChevronUp className="ml-auto" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>

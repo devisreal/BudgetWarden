@@ -1,35 +1,53 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import PageLoader from "./components/page-loader";
 import { AuthProvider } from "./features/auth/contexts/auth-context";
-import AuthLayout from "./layouts/auth-layout";
-import DashboardLayout from "./layouts/dashboard-layout";
-import HomePage from "./pages/home-page";
-import NotFoundPage from "./pages/not-found-page";
-import LoginPage from "./features/auth/pages/login-page";
-import RegisterPage from "./features/auth/pages/register-page";
-import BillsPage from "./features/bills/pages/bills-page";
-import BudgetsPage from "./features/budgets/pages/budgets-page";
-import DashboardPage from "./features/dashboard/pages/dashboard-page";
-import EditProfilePage from "./features/profile/pages/edit-profile-page";
-import ProfilePage from "./features/profile/pages/profile-page";
-import SubscriptionsPage from "./features/subscriptions/pages/subscriptions-page";
+
+// Code splitting
+// A normal import puts every page into one big file that visitors must download
+// before they see anything. lazy() puts each page in its own small file, which
+// is only downloaded when someone visits that page.
+// While that happens, <Suspense> (below) shows its "fallback" instead.
+const HomePage = lazy(() => import("./pages/home-page"));
+const NotFoundPage = lazy(() => import("./pages/not-found-page"));
+
+const AuthLayout = lazy(() => import("./layouts/auth-layout"));
+const LoginPage = lazy(() => import("./features/auth/pages/login-page"));
+const RegisterPage = lazy(() => import("./features/auth/pages/register-page"));
+
+const DashboardLayout = lazy(() => import("./layouts/dashboard-layout"));
+const DashboardPage = lazy(
+  () => import("./features/dashboard/pages/dashboard-page"),
+);
+const BillsPage = lazy(() => import("./features/bills/pages/bills-page"));
+const BudgetsPage = lazy(() => import("./features/budgets/pages/budgets-page"));
+const SubscriptionsPage = lazy(
+  () => import("./features/subscriptions/pages/subscriptions-page"),
+);
+const ProfilePage = lazy(() => import("./features/profile/pages/profile-page"));
+const EditProfilePage = lazy(
+  () => import("./features/profile/pages/edit-profile-page"),
+);
 
 function App() {
   return (
     <AuthProvider>
-      <div className="">
-        <BrowserRouter>
+      <BrowserRouter>
+        <Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route index path="/" element={<HomePage />} />
+            <Route path="/" element={<HomePage />} />
 
+            {/* Pages inside a layout appear where the layout has <Outlet /> */}
             <Route path="/auth" element={<AuthLayout />}>
-              <Route index path="register" element={<RegisterPage />} />
+              <Route path="register" element={<RegisterPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="*" element={<Navigate to="/not-found" replace />} />
             </Route>
 
+            {/* These pages need the user to be logged in */}
             <Route path="/user" element={<DashboardLayout />}>
-              <Route index path="dashboard" element={<DashboardPage />} />
+              <Route path="dashboard" element={<DashboardPage />} />
               <Route path="bills" element={<BillsPage />} />
               <Route path="budgets" element={<BudgetsPage />} />
               <Route path="subscriptions" element={<SubscriptionsPage />} />
@@ -38,10 +56,11 @@ function App() {
               <Route path="*" element={<Navigate to="/not-found" replace />} />
             </Route>
 
+            {/* "*" matches any address we don't have a page for */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </BrowserRouter>
-      </div>
+        </Suspense>
+      </BrowserRouter>
     </AuthProvider>
   );
 }

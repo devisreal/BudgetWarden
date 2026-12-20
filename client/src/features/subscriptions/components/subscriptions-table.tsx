@@ -15,29 +15,41 @@ import {
   TableRow,
 } from "../../../components/ui/table";
 import { numberWithCommas } from "../../../lib/utils";
-import type { User } from "../../../types/domain";
+import type {
+  DashboardOutletContext,
+  Subscription,
+} from "../../../types/domain";
 import { deleteUserSubscription } from "../../../utils/api";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
+import { getUserCurrency } from "../../dashboard/data/options";
 import EditSubscriptionDrawer from "../drawers/edit-subscription-drawer";
 
 export default function SubscriptionsTable() {
-  const { userSubscriptions, getUserCurrency } = useContext(DashboardContext)!;
-  const subscriptions = userSubscriptions.subscriptions;
-  const [userData] = useOutletContext<[User]>();
-  const userCurrency = getUserCurrency(userData.currency ?? "USD");
+  const { userData } = useOutletContext<DashboardOutletContext>();
+  const { subscriptions, totalSubscriptions, getSubscriptions } =
+    useContext(DashboardContext);
+  const userCurrency = getUserCurrency(userData.currency);
 
-  const handleDeleteSubscription = async (slug: string) => {
+  async function handleDelete(slug: string) {
     try {
-      const response = await deleteUserSubscription(slug);
-      if (response.status === 204) {
-        toast.success("Deleted subscription");
-        userSubscriptions.getSubscriptions();
-      }
+      await deleteUserSubscription(slug);
+      toast.success("Deleted subscription");
+      getSubscriptions(); // refresh the list
     } catch (error) {
       console.log(error);
       toast.error("Error deleting subscription");
     }
-  };
+  }
+
+  // Ask first. It is only deleted if they press "Delete" in the message.
+  function askBeforeDelete(subscription: Subscription) {
+    toast.warning(`Are you sure you want to delete '${subscription.name}' ?`, {
+      action: {
+        label: "Delete",
+        onClick: () => handleDelete(subscription.slug),
+      },
+    });
+  }
 
   return (
     <div>
@@ -45,10 +57,10 @@ export default function SubscriptionsTable() {
         <TableHeader className="bg-transparent">
           <TableRow className="hover:bg-transparent">
             <TableHead className="font-semibold">Name</TableHead>
-            <TableHead className="">Category</TableHead>
-            <TableHead className="">Billing Cycle</TableHead>
-            <TableHead className="">Renewal Date</TableHead>
-            <TableHead className="">Status</TableHead>
+            <TableHead>Category</TableHead>
+            <TableHead>Billing Cycle</TableHead>
+            <TableHead>Renewal Date</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead className="text-right">Cost</TableHead>
           </TableRow>
         </TableHeader>
@@ -73,18 +85,14 @@ export default function SubscriptionsTable() {
                 {sub.is_active ? (
                   <Badge
                     variant="outline"
-                    className={
-                      "bg-emerald-700 text-primary-foreground rounded-full"
-                    }
+                    className="bg-emerald-700 text-primary-foreground rounded-full"
                   >
                     Active
                   </Badge>
                 ) : (
                   <Badge
                     variant="outline"
-                    className={
-                      "bg-muted-foreground/60 text-primary-foreground rounded-full"
-                    }
+                    className="bg-muted-foreground/60 text-primary-foreground rounded-full"
                   >
                     Inactive
                   </Badge>
@@ -98,17 +106,7 @@ export default function SubscriptionsTable() {
                 <EditSubscriptionDrawer subscription={sub} />
                 <button
                   type="button"
-                  onClick={() => {
-                    toast.warning(
-                      `Are you sure you want to delete '${sub.name}' ?`,
-                      {
-                        action: {
-                          label: "Delete",
-                          onClick: () => handleDeleteSubscription(sub.slug),
-                        },
-                      },
-                    );
-                  }}
+                  onClick={() => askBeforeDelete(sub)}
                   className="rounded-md bg-red-600 px-3 py-2 text-white hover:bg-red-700"
                 >
                   <Trash2 />
@@ -125,7 +123,7 @@ export default function SubscriptionsTable() {
             </TableCell>
             <TableCell className="text-right font-bold text-md">
               {userCurrency.symbol}
-              {numberWithCommas(userSubscriptions.totalSubscriptions)}
+              {numberWithCommas(totalSubscriptions)}
             </TableCell>
           </TableRow>
         </TableFooter>

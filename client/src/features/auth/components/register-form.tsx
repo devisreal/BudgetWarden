@@ -7,11 +7,13 @@ import YupPassword from "yup-password";
 
 import { userRegister } from "../../../utils/api";
 
+// Adds the .password() rule to yup. It asks for at least one lowercase letter,
+// one uppercase letter, one number and one symbol.
 YupPassword(yup);
 
+// The rules each field must pass before the form can be submitted
 const registerFormSchema = yup
-  .object()
-  .shape({
+  .object({
     username: yup.string().required("This field is required"),
     email: yup
       .string()
@@ -19,16 +21,17 @@ const registerFormSchema = yup
       .required("This field is required"),
     password: yup
       .string()
-      .required("This field is required")
       .password()
-      .min(6, "Password must be 6 characters or more"),
+      .min(6, "Password must be 6 characters or more")
+      .required("This field is required"),
     confirm_password: yup
       .string()
-      .oneOf([yup.ref("password"), null], "Passwords must match")
+      .oneOf([yup.ref("password")], "Passwords must match")
       .required("This field is required"),
   })
   .required();
 
+// The values the form holds while the user is typing
 type RegisterFormValues = {
   username: string;
   email: string;
@@ -41,7 +44,6 @@ export default function RegisterForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    reset,
   } = useForm<RegisterFormValues>({
     defaultValues: {
       username: "",
@@ -49,24 +51,31 @@ export default function RegisterForm() {
       password: "",
       confirm_password: "",
     },
-    mode: "onBlur",
-    resolver: yupResolver(registerFormSchema) as never,
+    mode: "onBlur", // check a field when the user leaves it
+    resolver: yupResolver(registerFormSchema),
   });
   const navigate = useNavigate();
 
-  const handleRegister = async (formValues: RegisterFormValues) => {
+  // Only runs when every field passes the rules above
+  async function handleRegister(formValues: RegisterFormValues) {
     try {
-      const data = await userRegister(formValues);
+      const data = await userRegister({
+        username: formValues.username,
+        email: formValues.email,
+        password: formValues.password,
+      });
       toast.success(data.message);
-      reset();
       localStorage.setItem("authToken", data.authToken);
+      // New users fill in their profile first
       setTimeout(() => {
         navigate("/user/profile/edit");
       }, 500);
     } catch (error) {
-      toast.error(error.response.data.message);
+      // Show the message from the API. The "?." and "||" cover the case where
+      // the server is down, so there is no response to read a message from.
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
-  };
+  }
 
   return (
     <form
@@ -101,7 +110,7 @@ export default function RegisterForm() {
             {...register("email")}
             type="email"
             id="email"
-            className={`${errors.email ? "form-input--error" : "form-input"}`}
+            className={errors.email ? "form-input--error" : "form-input"}
             placeholder="info@info.com"
           />
         </div>
@@ -139,7 +148,7 @@ export default function RegisterForm() {
             type="text"
             id="username"
             {...register("username")}
-            className={`${errors.username ? "form-input--error" : "form-input"}`}
+            className={errors.username ? "form-input--error" : "form-input"}
             placeholder="johndoe"
           />
         </div>
@@ -177,7 +186,7 @@ export default function RegisterForm() {
             id="password"
             type="password"
             {...register("password")}
-            className={`${errors.password ? "form-input--error" : "form-input"}`}
+            className={errors.password ? "form-input--error" : "form-input"}
             placeholder="••••••••"
           />
         </div>
@@ -215,7 +224,9 @@ export default function RegisterForm() {
             id="confirm_password"
             {...register("confirm_password")}
             type="password"
-            className={`${errors.confirm_password ? "form-input--error" : "form-input"}`}
+            className={
+              errors.confirm_password ? "form-input--error" : "form-input"
+            }
             placeholder="••••••••"
           />
         </div>

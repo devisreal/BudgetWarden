@@ -1,7 +1,12 @@
+// A small rounded label, e.g. a bill's category.
+//
+// This file comes from shadcn/ui (https://ui.shadcn.com), a library that copies
+// ready-made components into your project. You don't need to understand it to
+// work on the app: just import it and use it.
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
-import type { ComponentPropsWithoutRef } from "react";
 import type { VariantProps } from "class-variance-authority";
+import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "../../lib/utils";
 
@@ -31,12 +36,7 @@ type BadgeProps = ComponentPropsWithoutRef<"span"> &
     asChild?: boolean;
   };
 
-function Badge({
-  className,
-  variant,
-  asChild = false,
-  ...props
-}: BadgeProps) {
+function Badge({ className, variant, asChild = false, ...props }: BadgeProps) {
   const Comp = asChild ? Slot : "span";
 
   return (
