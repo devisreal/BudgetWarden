@@ -6,7 +6,7 @@
 import { type ReactNode, createContext, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { getDaysUntil } from "../../../lib/dates";
+import { getDaysUntil, isThisMonth } from "../../../lib/dates";
 import type {
   Bill,
   Budget,
@@ -30,7 +30,7 @@ type DashboardContextValue = {
 
   bills: Bill[];
   upcomingBills: Bill[];
-  totalBills: string;
+  totalBillsThisMonth: string;
   isBillsLoading: boolean;
   getBills: () => Promise<void>;
 
@@ -164,9 +164,12 @@ function DashboardProvider({ children }: DashboardProviderProps) {
   const isSpendLoading =
     isCategoriesLoading || isBillsLoading || isSubscriptionsLoading;
 
-  let totalBills = 0;
+  // Every bill due this month, paid or not
+  let totalBillsThisMonth = 0;
   bills.forEach((bill) => {
-    totalBills += Number(bill.amount);
+    if (isThisMonth(bill.due_date)) {
+      totalBillsThisMonth += Number(bill.amount);
+    }
   });
 
   let totalSubscriptions = 0;
@@ -183,7 +186,7 @@ function DashboardProvider({ children }: DashboardProviderProps) {
 
         bills: billsWithCategory,
         upcomingBills,
-        totalBills: totalBills.toFixed(2), // always 2 decimals, e.g. "12.50"
+        totalBillsThisMonth: totalBillsThisMonth.toFixed(2), // always 2 decimals, e.g. "12.50"
         isBillsLoading,
         getBills,
 
