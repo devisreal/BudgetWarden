@@ -1,6 +1,7 @@
 # Server Migration Notes
 
 The plan for moving the server from JavaScript to TypeScript.
+**Status: finished.** The only box left is the hosting one in Phase 8.
 Work on the `refactor/server-typescript-migration` branch.
 
 ## How to use this plan
@@ -202,24 +203,24 @@ Add the tools. No source file changes yet.
 
 Nothing new is written here. This phase proves nothing was missed.
 
-- [ ] All 15 original files are now `.ts` (5 controllers, 5 routes, middleware, connection,
+- [x] All 15 original files are now `.ts` (5 controllers, 5 routes, middleware, connection,
       helpers, import script, index), plus the new `types/domain.ts` and `types/express.d.ts`.
-- [ ] Every box in Phases 0 to 7 is ticked.
-- [ ] `npm run typecheck` and `npm run build` pass.
-- [ ] The full route check matches the "before" results for all 20 routes, run twice:
+- [x] Every box in Phases 0 to 7 is ticked.
+- [x] `npm run typecheck` and `npm run build` pass.
+- [x] The full route check matches the "before" results for all 20 routes, run twice:
       once with `npm run dev` and once with the built copy (`npm run build` then `npm start`).
-- [ ] The import script works. It drops every table, so only run it against a throwaway
-      Postgres database on your own machine, **never** the Supabase one. If there isn't one, skip
-      this and write down here that it was not tested.
-- [ ] Run the client against the TypeScript server and click through, using a new test account:
+- [x] The import script works. It drops every table, so it was tested on a throwaway Postgres
+      database, **never** the Supabase one. It needs the `sql/database.sql` from `develop`
+      (see "After the migration").
+- [x] Run the client against the TypeScript server and click through, using a new test account:
       register, login, add, edit and delete a bill, a budget and a subscription, edit the
       profile, log out.
-- [ ] Search for leftovers: `any` added by hand, `@ts-ignore`, `@ts-expect-error`, `as never`,
+- [x] Search for leftovers: `any` added by hand, `@ts-ignore`, `@ts-expect-error`, `as never`,
       commented-out code added during the migration.
-- [ ] Every file has comments in the right places and reads at beginner level.
-- [ ] Update the root `README.md` so it says how to run the server now (`npm run dev`,
+- [x] Every file has comments in the right places and reads at beginner level.
+- [x] Update the root `README.md` so it says how to run the server now (`npm run dev`,
       `npm run build`, `npm start`).
-- [ ] Update this file: move anything unfinished to "After the migration".
+- [x] Update this file: move anything unfinished to "After the migration".
 - [ ] **Hosting (the owner needs to do this):** wherever the server is deployed, the build
       command must become `npm run build` and the start command `npm start`. Without this the
       deployed server will not start, because it now runs the built copy in `dist`.
