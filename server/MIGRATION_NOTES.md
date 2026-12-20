@@ -155,13 +155,13 @@ Add the tools. No source file changes yet.
 
 ## Phase 4: Auth
 
-- [ ] `src/controllers/auth.controller.js` → `auth.controller.ts`
+- [x] `src/controllers/auth.controller.js` → `auth.controller.ts`
       (`registerController`, `loginController`, `profileController`, `editProfileController`).
-- [ ] `src/routes/auth.routes.js` → `auth.routes.ts` (includes the small `/validate` handler).
-- [ ] Type every handler as `(req: Request, res: Response)`.
-- [ ] Add comments for the parts that are easy to forget: why the password is hashed, what goes
+- [x] `src/routes/auth.routes.js` → `auth.routes.ts` (includes the small `/validate` handler).
+- [x] Type every handler as `(req: Request, res: Response)`.
+- [x] Add comments for the parts that are easy to forget: why the password is hashed, what goes
       inside the token, why the password is removed before the profile is sent back.
-- [ ] Run the checks.
+- [x] Run the checks.
 
 **Commit:** `refactor(server): migrate auth routes and controller to TypeScript`
 
