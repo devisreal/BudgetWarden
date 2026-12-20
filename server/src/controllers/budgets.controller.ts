@@ -1,20 +1,27 @@
+import type { Request, Response } from "express";
 import { pool } from "../db/connection.js";
 import { generateSlug, validateBudgetsForm } from "../utils/helpers.js";
+import type { Budget, BudgetForm } from "../types/domain.js";
 
-export const getUserBudgetsController = async (req, res) => {
+// Every budget that belongs to the logged in user.
+// The $1 in the SQL is filled in safely by the database driver. Never put values
+// straight into the SQL text, because that would let people run their own SQL.
+export async function getUserBudgetsController(req: Request, res: Response) {
   const user = req.token;
   try {
     const sql = `SELECT * FROM budgets WHERE user_id = $1`;
     const { rows } = await pool.query(sql, [user.id]);
-    res.send(rows);
+    const budgets: Budget[] = rows;
+    res.send(budgets);
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Can't fetch bills" });
   }
-};
+}
 
-export const addBudgetController = async (req, res) => {
-  const formData = req.body;
+// Adds a new budget for the logged in user
+export async function addBudgetController(req: Request, res: Response) {
+  const formData: BudgetForm = req.body;
   const userId = req.token.id;
   const { category_id, name, amount } = formData;
 
@@ -24,6 +31,7 @@ export const addBudgetController = async (req, res) => {
     return res.status(400).json(validationResult.errors);
   }
 
+  // The slug is the name used in the web address to find this budget later
   formData.slug = generateSlug(formData.name);
 
   try {
@@ -70,11 +78,13 @@ export const addBudgetController = async (req, res) => {
       message: "Failed to create bill",
     });
   }
-};
-export const updateBudgetController = async (req, res) => {
+}
+// Edits a budget. We check the user_id as well as the slug, so that nobody can
+// edit a budget that belongs to someone else
+export async function updateBudgetController(req: Request, res: Response) {
   const budgetSlug = req.params.slug;
   const userId = req.token.id;
-  const formData = req.body;
+  const formData: BudgetForm = req.body;
   const { category_id, name, amount } = formData;
   formData.slug = budgetSlug;
   const validationResult = validateBudgetsForm(req.body);
@@ -94,6 +104,7 @@ export const updateBudgetController = async (req, res) => {
     }
 
     if (budgetCheck.rows[0].name !== name) {
+      // The name changed, so the slug has to change with it
       formData.slug = generateSlug(formData.name);
     }
 
@@ -147,8 +158,9 @@ export const updateBudgetController = async (req, res) => {
     console.error("Error updating budget:", error);
     res.status(500).json({ error: "Failed to update budget" });
   }
-};
-export const deleteBudgetController = async (req, res) => {
+}
+// Deletes a budget, but only if it belongs to the logged in user
+export async function deleteBudgetController(req: Request, res: Response) {
   const budgetSlug = req.params.slug;
   const userId = req.token.id;
 
@@ -169,4 +181,4 @@ export const deleteBudgetController = async (req, res) => {
     console.error("Error deleting budget:", error);
     res.status(500).json({ error: "Failed to delete budget" });
   }
-};
+}

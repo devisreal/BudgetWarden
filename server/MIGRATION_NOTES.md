@@ -177,11 +177,11 @@ Add the tools. No source file changes yet.
 
 ## Phase 6: Subscriptions and budgets
 
-- [ ] `src/controllers/subscriptions.controller.js` → `.ts` (get, add, update, delete).
-- [ ] `src/routes/subscriptions.routes.js` → `.ts`.
-- [ ] `src/controllers/budgets.controller.js` → `.ts` (get, add, update, delete).
-- [ ] `src/routes/budgets.routes.js` → `.ts`.
-- [ ] Run the checks.
+- [x] `src/controllers/subscriptions.controller.js` → `.ts` (get, add, update, delete).
+- [x] `src/routes/subscriptions.routes.js` → `.ts`.
+- [x] `src/controllers/budgets.controller.js` → `.ts` (get, add, update, delete).
+- [x] `src/routes/budgets.routes.js` → `.ts`.
+- [x] Run the checks.
 
 **Commit:** `refactor(server): migrate subscriptions and budgets to TypeScript`
 
