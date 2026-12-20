@@ -10,7 +10,6 @@ import type {
   Bill,
   Budget,
   Category,
-  CategorySpendSummary,
   Subscription,
   User,
 } from "../types/domain";
@@ -140,14 +139,6 @@ export async function editUserProfile(formData: ProfileData) {
 export async function getCategories() {
   const response = await axios.get<Category[]>(
     `${apiBaseUrl}/categories`,
-    getAuthConfig(),
-  );
-  return response.data;
-}
-
-export async function getSpendByCategory() {
-  const response = await axios.get<CategorySpendSummary>(
-    `${apiBaseUrl}/categories/spend-by-category`,
     getAuthConfig(),
   );
   return response.data;
