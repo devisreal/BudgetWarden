@@ -112,6 +112,26 @@
       "income": "Income is required"
     }
   },
+  "edit profile: income of 0": {
+    "route": "PUT /api/auth/profile/edit",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "first_name": "Route",
+        "last_name": "Check",
+        "email": "routecheck<run>@example.com",
+        "username": "routecheck<run>",
+        "currency": "GBP",
+        "income": "0.00",
+        "slug": "routecheck<run>-<random>",
+        "updated_at": "<time: string>"
+      },
+      "message": "User 'routecheck<run>' edited !"
+    }
+  },
   "edit profile": {
     "route": "PUT /api/auth/profile/edit",
     "status": 200,
@@ -555,10 +575,36 @@
   },
   "bills: add with 0": {
     "route": "POST /api/bills",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "amount": "0.00",
+        "due_date": "2099-01-15T00:00:00.000Z",
+        "is_paid": false,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Bill 'Test item' created successfully"
+    }
+  },
+  "bills: add with negative money": {
+    "route": "POST /api/bills",
     "status": 400,
     "contentType": "application/json; charset=utf-8",
     "reply": {
-      "amount": "Amount is required"
+      "amount": "Amount must be positive"
+    }
+  },
+  "bills: add with text as money": {
+    "route": "POST /api/bills",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "amount": "Amount must be a number"
     }
   },
   "bills: add with unknown category": {
@@ -789,10 +835,36 @@
   },
   "budgets: add with 0": {
     "route": "POST /api/budgets",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "budget": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "user_id": "<id: number>",
+        "category_id": 2,
+        "amount": "0.00",
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Budgets 'Test item' created successfully"
+    }
+  },
+  "budgets: add with negative money": {
+    "route": "POST /api/budgets",
     "status": 400,
     "contentType": "application/json; charset=utf-8",
     "reply": {
-      "amount": "Amount is required"
+      "amount": "Amount must be positive"
+    }
+  },
+  "budgets: add with text as money": {
+    "route": "POST /api/budgets",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "amount": "Amount must be a number"
     }
   },
   "budgets: add with unknown category": {
@@ -943,10 +1015,39 @@
   },
   "subscriptions: add with 0": {
     "route": "POST /api/subscriptions",
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "success": true,
+      "subscription": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "cost": "0.00",
+        "category_id": 2,
+        "user_id": "<id: number>",
+        "billing_cycle": "monthly",
+        "renewal_date": "2099-01-15T00:00:00.000Z",
+        "is_active": true,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Subscription 'Test item' added successfully"
+    }
+  },
+  "subscriptions: add with negative money": {
+    "route": "POST /api/subscriptions",
     "status": 400,
     "contentType": "application/json; charset=utf-8",
     "reply": {
-      "cost": "Cost is required"
+      "cost": "Cost must be positive"
+    }
+  },
+  "subscriptions: add with text as money": {
+    "route": "POST /api/subscriptions",
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "reply": {
+      "cost": "Cost must be a number"
     }
   },
   "subscriptions: add with unknown category": {

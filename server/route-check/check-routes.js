@@ -97,6 +97,16 @@ function checkLoggedIn(name, method, path, body) {
   return check(name, method, path, body, `Bearer ${token}`);
 }
 
+// Calls a route as the test user without recording the result
+async function callLoggedIn(method, path) {
+  const response = await fetch(baseUrl + path, {
+    method: method,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  // 204 means "done, nothing to send back"
+  return response.status === 204 ? null : response.json();
+}
+
 // Is a website with this address allowed to call the API?
 async function checkCors(name, origin) {
   const response = await fetch(baseUrl + "/", { headers: { Origin: origin } });
@@ -138,6 +148,10 @@ async function checkAuth() {
     income: 1234.5,
   };
   await checkLoggedIn("edit profile: empty form", "PUT", "/api/auth/profile/edit", {});
+  await checkLoggedIn("edit profile: income of 0", "PUT", "/api/auth/profile/edit", {
+    ...edited,
+    income: 0,
+  });
   await checkLoggedIn("edit profile", "PUT", "/api/auth/profile/edit", edited);
   await checkLoggedIn("edit profile: new username", "PUT", "/api/auth/profile/edit", {
     ...edited,
@@ -176,6 +190,19 @@ async function checkItems(area, item, changes, moneyField, dateField) {
   await checkLoggedIn(`${area}: empty list`, "GET", path);
   await checkLoggedIn(`${area}: add empty form`, "POST", path, {});
   await checkLoggedIn(`${area}: add with 0`, "POST", path, { ...item, [moneyField]: 0 });
+  // That adds a real item, so remove it again to start the next checks with an empty list
+  const addedItems = await callLoggedIn("GET", path);
+  for (const addedItem of addedItems) {
+    await callLoggedIn("DELETE", `${path}/${addedItem.slug}`);
+  }
+  await checkLoggedIn(`${area}: add with negative money`, "POST", path, {
+    ...item,
+    [moneyField]: -5,
+  });
+  await checkLoggedIn(`${area}: add with text as money`, "POST", path, {
+    ...item,
+    [moneyField]: "lots",
+  });
   await checkLoggedIn(`${area}: add with unknown category`, "POST", path, {
     ...item,
     category_id: 999999999,

@@ -263,11 +263,11 @@ Already done: overdue bills and subscriptions can be edited (only adding refuses
 
 ## Phase 11: Allow an amount of 0
 
-- [ ] Accept `0` for amount, cost and income, the same as the client's forms and the database do.
+- [x] Accept `0` for amount, cost and income, the same as the client's forms and the database do.
       An empty field is still refused.
-- [ ] Refuse text that is not a number and amounts below 0 with a clear message. Today they
+- [x] Refuse text that is not a number and amounts below 0 with a clear message. Today they
       reach the database and come back as a "Failed to..." error.
-- [ ] Run the checks. Only the "add with 0" results should change.
+- [x] Run the checks. Only the "add with 0" results should change.
 
 **Commit:** `fix(server): accept an amount of 0`
 
