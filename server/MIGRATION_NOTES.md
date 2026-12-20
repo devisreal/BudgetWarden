@@ -236,9 +236,9 @@ Nothing new is written here. This phase proves nothing was missed.
 These were noticed while reading the code. They change behaviour, so they are **not** part of
 the migration. Each should be its own small commit afterwards.
 
-- **Overdue bills cannot be edited or marked as paid.** `validateBillsForm` and
-  `validateSubscriptionsForm` reject past dates for both adding and editing. Only adding should
-  be checked. The client edit forms need the matching change.
+- ~~Overdue bills cannot be edited or marked as paid.~~ **Fixed.** Only adding refuses past dates
+  now. The route check record was saved again, because editing with a past date changed from 400
+  to 200 for bills and subscriptions.
 - An amount, cost or income of `0` is rejected as "required" by the server but allowed by the client.
 - Wrong or misspelled messages: a missing billing cycle says "Cost is required"; budgets and
   subscriptions say "Can't fetch bills"; "Budgert not found"; editing a profile returns the

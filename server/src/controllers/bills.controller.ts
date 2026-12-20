@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import { pool } from "../db/connection.js";
-import { generateSlug, validateBillsForm } from "../utils/helpers.js";
+import {
+  generateSlug,
+  isInThePast,
+  validateBillsForm,
+} from "../utils/helpers.js";
 import type { Bill, BillForm } from "../types/domain.js";
 
 // Every bill that belongs to the logged in user.
@@ -26,6 +30,12 @@ export async function addBillController(req: Request, res: Response) {
   const { category_id, name, amount, due_date, is_paid = false } = formData;
 
   const validationResult = validateBillsForm(formData);
+
+  // A new bill can't already be overdue. Editing doesn't have this rule.
+  if (isInThePast(formData.due_date)) {
+    validationResult.formIsValid = false;
+    validationResult.errors["due_date"] = "Due date cannot be in the past";
+  }
 
   if (!validationResult.formIsValid) {
     return res.status(400).json(validationResult.errors);
