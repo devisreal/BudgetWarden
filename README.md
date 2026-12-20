@@ -62,7 +62,7 @@ This app will be designed with the users in mind to give them complete satisfact
   - React (Front-end)
   - Node.js (Back-end)
   - Express (Back-end framework)
-  - MySQL (Database)
+  - PostgreSQL (Database)
 - **APIs:**
   - No external data APIs for the MVP. (Future implementations could include banking APIs)
 
@@ -174,7 +174,7 @@ This app will be designed with the users in mind to give them complete satisfact
 **Roadmap (4-Week Sprint)**
 
 - **Week 1:**
-  - Database setup (MySQL).
+  - Database setup (PostgreSQL).
   - Back-end user authentication (Node.js/Express).
   - Back-end API endpoints for user management.
   - Basic Front end setup.

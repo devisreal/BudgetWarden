@@ -231,27 +231,76 @@ Nothing new is written here. This phase proves nothing was missed.
 
 ---
 
-## After the migration
+# Part 2: Cleaning up
 
-These were noticed while reading the code. They change behaviour, so they are **not** part of
-the migration. Each should be its own small commit afterwards.
+The migration only changed types. These phases fix the problems that were noticed on the way.
+Work on the `refactor/server-cleanup` branch. The same checks apply, and **commit after every phase**.
 
-- ~~Overdue bills cannot be edited or marked as paid.~~ **Fixed.** Only adding refuses past dates
-  now. The route check record was saved again, because editing with a past date changed from 400
-  to 200 for bills and subscriptions.
-- An amount, cost or income of `0` is rejected as "required" by the server but allowed by the client.
-- Wrong or misspelled messages: a missing billing cycle says "Cost is required"; budgets and
-  subscriptions say "Can't fetch bills"; "Budgert not found"; editing a profile returns the
-  user under the key `bill`.
-- Error replies use `message` in some places and `error` in others.
-- The server starts even when `JWT_SECRET` or `DATABASE_URL` is missing, and only fails later.
-  A clear message at startup would be easier to understand.
-- The server has no Prettier or ESLint. Add the client's settings once the migration is done.
-- `npm ci` reported 9 known problems in the server's packages (2 critical). Not looked at yet.
-- The client's types (`client/src/types/domain.ts`) should be compared with what the server
-  really sends, for example amounts, which always arrive as text.
-- The root `README.md` lists MySQL as the database, but the project uses Postgres.
-- **`sql/database.sql` on this branch does not run.** `npm run import` stops with a syntax error
-  (the `$ $` around the functions). The corrected version is already on `develop` and imports
-  correctly, so bring it in when this branch is merged.
+Some of these change what the server sends back on purpose. When they do: run `compare` first,
+check that only the expected results are different, then run `save` and commit the new record.
+
+Already done: overdue bills and subscriptions can be edited (only adding refuses past dates).
+
+## Phase 9: Database file and security warnings
+
+- [x] Bring in the corrected `sql/database.sql` from `develop`, so `npm run import` works.
+- [x] Test the import on a throwaway Postgres database, **never** the Supabase one.
+- [x] Fix the known problems in the server's packages with `npm audit fix`. Do not use `--force`,
+      which can install versions that break the code.
+- [x] Update `bcrypt` from 5 to 6, because the last problems come from packages that version 5 uses
+      to install itself. Check that passwords saved by version 5 still work.
+- [x] Correct the root `README.md`: the database is Postgres, not MySQL.
+- [x] Run the checks. No results should change.
+
+**Commit:** `chore(server): fix package security warnings`
+
+## Phase 10: Clear message when settings are missing
+
+- [ ] When `DATABASE_URL` or `JWT_SECRET` is missing from `.env`, stop at startup and say which one.
+- [ ] Run the checks. No results should change.
+
+**Commit:** `feat(server): check settings at startup`
+
+## Phase 11: Allow an amount of 0
+
+- [ ] Accept `0` for amount, cost and income, the same as the client's forms and the database do.
+      An empty field is still refused.
+- [ ] Refuse text that is not a number and amounts below 0 with a clear message. Today they
+      reach the database and come back as a "Failed to..." error.
+- [ ] Run the checks. Only the "add with 0" results should change.
+
+**Commit:** `fix(server): accept an amount of 0`
+
+## Phase 12: Replies
+
+- [ ] Fix the wrong and misspelled messages.
+- [ ] Always send errors as `message`. Some replies use `error`, which the client never reads.
+- [ ] Name the item correctly when editing: `user`, `budget` and `subscription`, not `bill`.
+- [ ] Run the checks. Only messages and key names should change, not status codes.
+
+**Commit:** `fix(server): make replies consistent`
+
+## Phase 13: Prettier and ESLint
+
+- [ ] Add both to the server, with `lint` and `format` scripts like the client's.
+- [ ] Format the code and fix what ESLint finds.
+- [ ] Run the checks. No results should change.
+
+**Commit:** `chore(server): add Prettier and ESLint`
+
+## Phase 14: Client types
+
+- [ ] Compare `client/src/types/domain.ts` with what the server really sends (see
+      `route-check/before.json`) and correct any differences.
+- [ ] The client's type check, lint and build pass.
+
+**Commit:** `refactor(client): match types to the server`
+
+---
+
+## Still to decide
+
+These are new features, not cleaning up.
+
+- The three summary cards on the Budgets page and "Spent" on the dashboard show made-up numbers.
 - There are no automated tests. The route check could become the first one.
