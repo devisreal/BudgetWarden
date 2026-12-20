@@ -2,17 +2,17 @@ export type User = {
   id: number;
   username: string;
   email: string;
-  first_name?: string;
-  last_name?: string;
-  currency?: string; // 3 letter code, e.g. "GBP"
-  income?: number | string;
+  first_name: string | null;
+  last_name: string | null;
+  currency: string; // 3 letter code, e.g. "GBP"
+  income: string;
   slug: string;
 };
 
 export type Category = {
   id: number;
   name: string;
-  slug?: string;
+  slug: string;
 };
 
 export type Bill = {
@@ -21,7 +21,7 @@ export type Bill = {
   category_id: number;
   category_name?: string;
   name: string;
-  amount: number | string;
+  amount: string;
   due_date: string;
   is_paid: boolean;
   slug: string;
@@ -33,7 +33,7 @@ export type Subscription = {
   category_id: number;
   category_name?: string;
   name: string;
-  cost: number | string;
+  cost: string;
   billing_cycle: string;
   renewal_date: string;
   is_active: boolean;
@@ -46,7 +46,7 @@ export type Budget = {
   category_id: number;
   category_name?: string;
   name: string;
-  amount: number | string;
+  amount: string;
   slug: string;
   created_at: string;
 };
@@ -60,6 +60,16 @@ export type CategorySpend = {
 export type CategorySpendSummary = {
   grandTotal: number;
   categories: CategorySpend[];
+};
+
+export type BudgetSummary = {
+  totalBudget: number;
+  totalSpent: number;
+  totalOver: number;
+  remaining: number; // below 0 when more was spent than budgeted
+  percentageSpent: number;
+  categoryCount: number;
+  overBudgetCategories: string[];
 };
 
 export type Currency = {

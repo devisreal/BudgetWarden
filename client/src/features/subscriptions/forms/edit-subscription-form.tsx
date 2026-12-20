@@ -20,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-import { getStartOfToday } from "../../../lib/dates";
 import type {
   DashboardOutletContext,
   Subscription,
@@ -54,11 +53,11 @@ const subscriptionFormSchema = yup.object({
     .typeError("Cost must be a number")
     .required("Cost is required")
     .min(0, "Cost must be positive"),
+  // Past dates are allowed here, so that a subscription can still be changed after its renewal date
   renewal_date: yup
     .date()
     .typeError("Please enter a valid date")
-    .required("Renewal date is required")
-    .min(getStartOfToday(), "Renewal date cannot be in the past"),
+    .required("Renewal date is required"),
   is_active: yup.boolean().required(),
 });
 

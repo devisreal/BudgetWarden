@@ -10,7 +10,7 @@ import { useContext } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 
 import { DashboardSkeletonLoader } from "../../../components/skeleton-loader/skeleton-loaders";
-import { numberWithCommas } from "../../../lib/utils";
+import { formatMoney, numberWithCommas } from "../../../lib/utils";
 import type { DashboardOutletContext } from "../../../types/domain";
 import UpcomingBills from "../../bills/components/upcoming-bills";
 import SpendingByCategory from "../components/spending-category";
@@ -19,7 +19,8 @@ import { getUserCurrency } from "../data/options";
 
 export default function DashboardPage() {
   const { isLoading, userData } = useOutletContext<DashboardOutletContext>();
-  const { totalBills, subscriptions } = useContext(DashboardContext);
+  const { totalBillsThisMonth, subscriptions, categorySpend } =
+    useContext(DashboardContext);
   const userCurrency = getUserCurrency(userData.currency);
 
   if (isLoading) {
@@ -73,11 +74,11 @@ export default function DashboardPage() {
               <ReceiptText strokeWidth={2} className="size-8" />
             </span>
             <div>
-              <p className="text-sm text-gray-500">Bills</p>
+              <p className="text-sm text-gray-500">Bills this month</p>
 
               <p className="text-2xl font-bold text-gray-900">
                 {userCurrency.symbol}
-                {numberWithCommas(totalBills)}
+                {numberWithCommas(totalBillsThisMonth)}
               </p>
             </div>
           </div>
@@ -100,11 +101,11 @@ export default function DashboardPage() {
               <HandCoins strokeWidth={2} className="size-8" />
             </span>
             <div>
-              <p className="text-sm text-gray-500">Spent</p>
+              <p className="text-sm text-gray-500">Spent this month</p>
 
               <p className="text-2xl font-bold text-gray-900">
-                {/* TODO: always 0 for now, show the real amount spent */}
-                {userCurrency.symbol}0
+                {userCurrency.symbol}
+                {formatMoney(categorySpend.grandTotal)}
               </p>
             </div>
           </div>

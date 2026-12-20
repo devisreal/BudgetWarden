@@ -6,7 +6,7 @@
 import { type ReactNode, createContext, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { getDaysUntil } from "../../../lib/dates";
+import { getDaysUntil, isThisMonth } from "../../../lib/dates";
 import type {
   Bill,
   Budget,
@@ -16,11 +16,11 @@ import type {
 } from "../../../types/domain";
 import {
   getCategories,
-  getSpendByCategory,
   getUserBills,
   getUserBudgets,
   getUserSubscriptions,
 } from "../../../utils/api";
+import { getMonthlySpending } from "../data/spending";
 
 // Everything a component gets from useContext(DashboardContext)
 type DashboardContextValue = {
@@ -30,7 +30,7 @@ type DashboardContextValue = {
 
   bills: Bill[];
   upcomingBills: Bill[];
-  totalBills: string;
+  totalBillsThisMonth: string;
   isBillsLoading: boolean;
   getBills: () => Promise<void>;
 
@@ -56,12 +56,7 @@ type DashboardProviderProps = {
 function DashboardProvider({ children }: DashboardProviderProps) {
   // <Category[]> tells TypeScript what the empty list will hold later
   const [categories, setCategories] = useState<Category[]>([]);
-
-  const [categorySpend, setCategorySpend] = useState<CategorySpendSummary>({
-    grandTotal: 0,
-    categories: [],
-  });
-  const [isSpendLoading, setIsSpendLoading] = useState(true);
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
 
   const [bills, setBills] = useState<Bill[]>([]);
   const [isBillsLoading, setIsBillsLoading] = useState(true);
@@ -84,17 +79,7 @@ function DashboardProvider({ children }: DashboardProviderProps) {
       console.log(error);
       toast.error("Could not load categories");
     }
-  }
-
-  async function loadCategorySpend() {
-    try {
-      const data = await getSpendByCategory();
-      setCategorySpend(data);
-    } catch (error) {
-      console.log(error);
-      toast.error("Could not load your spending");
-    }
-    setIsSpendLoading(false);
+    setIsCategoriesLoading(false);
   }
 
   async function getBills() {
@@ -133,7 +118,6 @@ function DashboardProvider({ children }: DashboardProviderProps) {
   // The empty [] means: run this once, when the dashboard first opens
   useEffect(() => {
     loadCategories();
-    loadCategorySpend();
     getBills();
     getSubscriptions();
     getBudgets();
@@ -171,9 +155,21 @@ function DashboardProvider({ children }: DashboardProviderProps) {
     return !bill.is_paid && daysLeft >= 0 && daysLeft <= 7;
   });
 
-  let totalBills = 0;
+  // Worked out from the lists above, so it updates by itself when a bill or
+  // subscription changes. It needs all three lists, so it waits for them to load.
+  const categorySpend = getMonthlySpending(
+    billsWithCategory,
+    subscriptionsWithCategory,
+  );
+  const isSpendLoading =
+    isCategoriesLoading || isBillsLoading || isSubscriptionsLoading;
+
+  // Every bill due this month, paid or not
+  let totalBillsThisMonth = 0;
   bills.forEach((bill) => {
-    totalBills += Number(bill.amount);
+    if (isThisMonth(bill.due_date)) {
+      totalBillsThisMonth += Number(bill.amount);
+    }
   });
 
   let totalSubscriptions = 0;
@@ -190,7 +186,7 @@ function DashboardProvider({ children }: DashboardProviderProps) {
 
         bills: billsWithCategory,
         upcomingBills,
-        totalBills: totalBills.toFixed(2), // always 2 decimals, e.g. "12.50"
+        totalBillsThisMonth: totalBillsThisMonth.toFixed(2), // always 2 decimals, e.g. "12.50"
         isBillsLoading,
         getBills,
 

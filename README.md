@@ -62,7 +62,7 @@ This app will be designed with the users in mind to give them complete satisfact
   - React (Front-end)
   - Node.js (Back-end)
   - Express (Back-end framework)
-  - MySQL (Database)
+  - PostgreSQL (Database)
 - **APIs:**
   - No external data APIs for the MVP. (Future implementations could include banking APIs)
 
@@ -174,7 +174,7 @@ This app will be designed with the users in mind to give them complete satisfact
 **Roadmap (4-Week Sprint)**
 
 - **Week 1:**
-  - Database setup (MySQL).
+  - Database setup (PostgreSQL).
   - Back-end user authentication (Node.js/Express).
   - Back-end API endpoints for user management.
   - Basic Front end setup.
@@ -197,3 +197,24 @@ This app will be designed with the users in mind to give them complete satisfact
 - Advanced reporting and analytics.
 - Mobile application development.
 - Implementation of a payment reminder system.
+
+## Running the project
+
+You need two terminals: one for the server and one for the client. Copy `.env.example` to `.env`
+in both folders and fill in the values first.
+
+**Server** (from the `server` folder)
+
+- `npm install` installs the packages.
+- `npm run dev` starts the server and restarts it whenever you save a file.
+- `npm run typecheck` checks the TypeScript for mistakes.
+- `npm run build` turns the TypeScript into JavaScript, in the `dist` folder.
+- `npm start` runs the built copy. Run `npm run build` first. This is what hosting should use.
+- `npm run import` sets up an empty database. **It deletes every table first**, so check which
+  database `.env` points to.
+
+**Client** (from the `client` folder)
+
+- `npm install` installs the packages.
+- `npm run dev` starts the website.
+- `npm run build` makes the version to put online.

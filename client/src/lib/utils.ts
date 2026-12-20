@@ -7,6 +7,11 @@ export function cn(...classNames: ClassValue[]) {
   return twMerge(clsx(classNames));
 }
 
+// Shows an amount of money with commas and 2 decimals: 1234.5 -> "1,234.50"
+export function formatMoney(amount: number) {
+  return numberWithCommas(amount.toFixed(2));
+}
+
 // Adds commas to big numbers: 12500 -> "12,500".
 // The pattern finds every spot that has a group of 3 digits after it.
 export function numberWithCommas(value: number | string) {
