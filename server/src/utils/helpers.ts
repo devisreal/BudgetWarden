@@ -1,9 +1,21 @@
 import slugify from "slugify";
 import { pool } from "../db/connection.js";
+import type {
+  BillForm,
+  BudgetForm,
+  FormErrors,
+  ProfileForm,
+  SubscriptionForm,
+  ValidationResult,
+} from "../types/domain.js";
 
-export function generateSlug(text) {
+// Turns a name into text that is safe to use in a web address, with 2 random
+// characters at the end so that two items with the same name get different slugs.
+// For example "Council Tax" becomes "council-tax-k3"
+export function generateSlug(text: string): string {
+  // TypeScript only finds the slugify function under .default. It is the same function.
   return (
-    slugify(text, {
+    slugify.default(text, {
       lower: true,
       strict: true,
       remove: /[*+~.()'"!:@]/g,
@@ -13,7 +25,11 @@ export function generateSlug(text) {
   );
 }
 
-export async function checkExistingUser(username, email) {
+// Is this username or email already taken?
+export async function checkExistingUser(
+  username: string,
+  email: string
+): Promise<boolean> {
   try {
     const query = `
         SELECT EXISTS(
@@ -29,9 +45,11 @@ export async function checkExistingUser(username, email) {
   }
 }
 
-export function validateBillsForm(data) {
+// The validate functions check a form and collect every problem they find, so the
+// client can show all the messages at once instead of one at a time
+export function validateBillsForm(data: BillForm): ValidationResult {
   let formIsValid = true;
-  const errors = {};
+  const errors: FormErrors = {};
 
   if (!data.name) {
     formIsValid = false;
@@ -50,11 +68,13 @@ export function validateBillsForm(data) {
     errors["due_date"] = "Due Date is required";
   } else {
     const date = new Date(data.due_date);
+    // Text that is not a date becomes an "Invalid Date", and its time is not a number
     if (isNaN(date.getTime())) {
       formIsValid = false;
       errors["due_date"] = "Please enter a valid date";
     } else {
       const today = new Date();
+      // Set the clock to midnight, so that a bill due today is still allowed
       today.setHours(0, 0, 0, 0);
       if (date < today) {
         formIsValid = false;
@@ -66,9 +86,9 @@ export function validateBillsForm(data) {
   return { formIsValid, data, errors };
 }
 
-export function validateUserForm(data) {
+export function validateUserForm(data: ProfileForm): ValidationResult {
   let formIsValid = true;
-  const errors = {};
+  const errors: FormErrors = {};
 
   if (!data.first_name) {
     formIsValid = false;
@@ -98,9 +118,11 @@ export function validateUserForm(data) {
   return { formIsValid, data, errors };
 }
 
-export function validateSubscriptionsForm(data) {
+export function validateSubscriptionsForm(
+  data: SubscriptionForm
+): ValidationResult {
   let formIsValid = true;
-  const errors = {};
+  const errors: FormErrors = {};
 
   if (!data.name) {
     formIsValid = false;
@@ -139,9 +161,9 @@ export function validateSubscriptionsForm(data) {
   return { formIsValid, data, errors };
 }
 
-export function validateBudgetsForm(data) {
+export function validateBudgetsForm(data: BudgetForm): ValidationResult {
   let formIsValid = true;
-  const errors = {};
+  const errors: FormErrors = {};
 
   if (!data.name) {
     formIsValid = false;

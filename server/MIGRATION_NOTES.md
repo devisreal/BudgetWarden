@@ -110,12 +110,12 @@ Add the tools. No source file changes yet.
 
 ## Phase 2: Types and shared files
 
-- [ ] Create `src/types/domain.ts` with plain types:
+- [x] Create `src/types/domain.ts` with plain types:
   - one type per table row: `User`, `Category`, `Bill`, `Subscription`, `Budget`
   - `TokenPayload`: what is stored inside the login token (`id`, `sub`, `slug`)
   - `FormErrors` and the result of the validate functions (`formIsValid`, `data`, `errors`)
   - `CategorySpend`: the result of the spend-by-category route
-- [ ] **Write the row types from this table, not from the client's types or `sql/database.sql`.**
+- [x] **Write the row types from this table, not from the client's types or `sql/database.sql`.**
       It is what the server's code really receives from the database:
 
   | Columns                                                  | Type in the server                   |
@@ -128,12 +128,12 @@ Add the tools. No source file changes yet.
 
   On a user, `first_name` and `last_name` are `null` until the profile is filled in.
 
-- [ ] `src/db/connection.js` → `connection.ts`.
-- [ ] `src/utils/helpers.js` → `helpers.ts`: type the parameters and return values of
+- [x] `src/db/connection.js` → `connection.ts`.
+- [x] `src/utils/helpers.js` → `helpers.ts`: type the parameters and return values of
       `generateSlug`, `checkExistingUser` and the four `validate...Form` functions.
-- [ ] To label query results, use a plain annotation such as `const bills: Bill[] = result.rows;`
+- [x] To label query results, use a plain annotation such as `const bills: Bill[] = result.rows;`
       instead of generics.
-- [ ] Run the checks.
+- [x] Run the checks.
 
 **Commit:** `refactor(server): add shared types and migrate db and helpers`
 
