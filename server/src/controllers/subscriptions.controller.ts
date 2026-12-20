@@ -1,6 +1,10 @@
 import type { Request, Response } from "express";
 import { pool } from "../db/connection.js";
-import { generateSlug, validateSubscriptionsForm } from "../utils/helpers.js";
+import {
+  generateSlug,
+  isInThePast,
+  validateSubscriptionsForm,
+} from "../utils/helpers.js";
 import type { Subscription, SubscriptionForm } from "../types/domain.js";
 
 // Every subscription that belongs to the logged in user.
@@ -37,6 +41,14 @@ export async function addSubscriptionController(req: Request, res: Response) {
   } = formData;
 
   const validationResult = validateSubscriptionsForm(formData);
+
+  // A new subscription can't have a renewal date that has already passed. Editing doesn't have this rule.
+  if (isInThePast(formData.renewal_date)) {
+    validationResult.formIsValid = false;
+    validationResult.errors["renewal_date"] =
+      "Renewal date cannot be in the past";
+  }
+
   if (!validationResult.formIsValid) {
     return res.status(400).json(validationResult.errors);
   }

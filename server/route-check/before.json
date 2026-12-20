@@ -651,10 +651,21 @@
   },
   "bills: edit with past date": {
     "route": "PUT /api/bills/:slug",
-    "status": 400,
+    "status": 200,
     "contentType": "application/json; charset=utf-8",
     "reply": {
-      "due_date": "Due date cannot be in the past"
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "amount": "42.50",
+        "due_date": "2020-01-15T00:00:00.000Z",
+        "is_paid": null,
+        "slug": "test-item-<random>",
+        "category_id": 2,
+        "updated_at": "<time: string>"
+      },
+      "message": "Bill 'Test item' edited !"
     }
   },
   "bills: edit, same name": {
@@ -1033,10 +1044,23 @@
   },
   "subscriptions: edit with past date": {
     "route": "PUT /api/subscriptions/:slug",
-    "status": 400,
+    "status": 200,
     "contentType": "application/json; charset=utf-8",
     "reply": {
-      "renewal_date": "Renewal date cannot be in the past"
+      "success": true,
+      "bill": {
+        "id": "<id: number>",
+        "name": "Test item",
+        "cost": "9.99",
+        "category_id": 2,
+        "user_id": "<id: number>",
+        "billing_cycle": "monthly",
+        "renewal_date": "2020-01-15T00:00:00.000Z",
+        "is_active": true,
+        "slug": "test-item-<random>",
+        "created_at": "<time: string>"
+      },
+      "message": "Subscription 'Test item' edited !"
     }
   },
   "subscriptions: edit, same name": {

@@ -45,6 +45,20 @@ export async function checkExistingUser(
   }
 }
 
+// Is this date before today? Only used when adding something new. Editing has to
+// allow past dates, otherwise an overdue bill could never be marked as paid.
+export function isInThePast(dateText: string): boolean {
+  // An empty date is a different problem, which the validate functions report
+  if (!dateText) {
+    return false;
+  }
+
+  const today = new Date();
+  // Set the clock to midnight, so that something due today is still allowed
+  today.setHours(0, 0, 0, 0);
+  return new Date(dateText) < today;
+}
+
 // The validate functions check a form and collect every problem they find, so the
 // client can show all the messages at once instead of one at a time
 export function validateBillsForm(data: BillForm): ValidationResult {
@@ -72,14 +86,6 @@ export function validateBillsForm(data: BillForm): ValidationResult {
     if (isNaN(date.getTime())) {
       formIsValid = false;
       errors["due_date"] = "Please enter a valid date";
-    } else {
-      const today = new Date();
-      // Set the clock to midnight, so that a bill due today is still allowed
-      today.setHours(0, 0, 0, 0);
-      if (date < today) {
-        formIsValid = false;
-        errors["due_date"] = "Due date cannot be in the past";
-      }
     }
   }
 
@@ -148,13 +154,6 @@ export function validateSubscriptionsForm(
     if (isNaN(date.getTime())) {
       formIsValid = false;
       errors["renewal_date"] = "Please enter a valid date";
-    } else {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      if (date < today) {
-        formIsValid = false;
-        errors["renewal_date"] = "Renewal date cannot be in the past";
-      }
     }
   }
 

@@ -20,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select";
-import { getStartOfToday } from "../../../lib/dates";
 import type { Bill, DashboardOutletContext } from "../../../types/domain";
 import { editBill } from "../../../utils/api";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
@@ -48,11 +47,11 @@ const billFormSchema = yup.object({
     .typeError("Amount must be a number")
     .required("Amount is required")
     .min(0, "Amount must be positive"),
+  // Past dates are allowed here, so that an overdue bill can still be marked as paid
   due_date: yup
     .date()
     .typeError("Please enter a valid date")
-    .required("Due date is required")
-    .min(getStartOfToday(), "Due date cannot be in the past"),
+    .required("Due date is required"),
   is_paid: yup.boolean().required(),
 });
 
