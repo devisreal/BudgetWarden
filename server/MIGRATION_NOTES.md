@@ -139,17 +139,17 @@ Add the tools. No source file changes yet.
 
 ## Phase 3: Login middleware and `req.token`
 
-- [ ] Create `src/types/express.d.ts`. It tells TypeScript that `req.token` exists and holds a
+- [x] Create `src/types/express.d.ts`. It tells TypeScript that `req.token` exists and holds a
       `TokenPayload`. This is the one file that uses an advanced feature, so give it a comment at
       the top that says what it is for and that it does not need to be understood line by line.
-- [ ] `src/middleware/auth.middleware.js` → `auth.middleware.ts`: type `req`, `res` and `next`
+- [x] `src/middleware/auth.middleware.js` → `auth.middleware.ts`: type `req`, `res` and `next`
       with `Request`, `Response` and `NextFunction` from Express.
-- [ ] `JWT_SECRET` can be missing as far as TypeScript knows. Read it as
+- [x] `JWT_SECRET` can be missing as far as TypeScript knows. Read it as
       `process.env.JWT_SECRET || ""` with a comment. This behaves the same as today
       (an empty secret is rejected the same way a missing one is).
-- [ ] `jwt.verify` can return plain text or an object. Keep the behaviour the same and add a
+- [x] `jwt.verify` can return plain text or an object. Keep the behaviour the same and add a
       comment where the result is stored on `req.token`.
-- [ ] Run the checks, paying attention to the "no token" and "bad token" results.
+- [x] Run the checks, paying attention to the "no token" and "bad token" results.
 
 **Commit:** `refactor(server): migrate auth middleware to TypeScript`
 
