@@ -1,0 +1,50 @@
+import { Link, useLocation } from "react-router-dom";
+
+import type { User } from "../../types/domain";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./breadcrumb";
+import { Separator } from "./separator";
+import { SidebarTrigger } from "./sidebar";
+
+type OutletHeaderProps = {
+  userData: User;
+};
+
+// The name to show for each address
+const pageNames = {
+  "/user/dashboard": "Dashboard",
+  "/user/bills": "Bills",
+  "/user/budgets": "Budgets",
+  "/user/subscriptions": "Subscriptions",
+  "/user/profile": "Profile",
+  "/user/profile/edit": "Edit Profile",
+};
+
+// The bar at the top of every dashboard page, e.g. "israel > Bills"
+export default function OutletHeader({ userData }: OutletHeaderProps) {
+  const location = useLocation();
+  const currentPage = pageNames[location.pathname] || "Dashboard";
+
+  return (
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+      <SidebarTrigger className="-ml-1" />
+      <Separator orientation="vertical" className="mr-2 h-4" />
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <Link to="/user/dashboard">{userData.username || "Dashboard"}</Link>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{currentPage}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    </header>
+  );
+}
