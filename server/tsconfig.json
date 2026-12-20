@@ -6,7 +6,7 @@
     "rootDir": "src",
     "outDir": "dist",
     "types": ["node"],
-    "allowJs": true,
+    "allowJs": false,
     "strict": false,
     "strictNullChecks": true,
     "skipLibCheck": true,

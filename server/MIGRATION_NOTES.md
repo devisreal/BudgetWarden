@@ -187,14 +187,14 @@ Add the tools. No source file changes yet.
 
 ## Phase 7: Entry file and scripts
 
-- [ ] `src/index.js` → `index.ts`. The list of allowed sites for CORS is built from
+- [x] `src/index.js` → `index.ts`. The list of allowed sites for CORS is built from
       `CLIENT_URL` and `CLIENT_URL_NETLIFY`, which can be missing. Build the list so missing
       ones are skipped; the sites that are allowed stay the same.
-- [ ] `src/utils/import-database.js` → `import-database.ts`.
-- [ ] Update the scripts: `dev` → `tsx watch src/index.ts`, `import` → `tsx src/utils/import-database.ts`.
-- [ ] Set `allowJs` to `false` in `tsconfig.json`.
-- [ ] Confirm no JavaScript is left: `git ls-files server/src | grep '\.js$'` prints nothing.
-- [ ] Run the checks, including `npm run build` then `npm start`.
+- [x] `src/utils/import-database.js` → `import-database.ts`.
+- [x] Update the scripts: `dev` → `tsx watch src/index.ts`, `import` → `tsx src/utils/import-database.ts`.
+- [x] Set `allowJs` to `false` in `tsconfig.json`.
+- [x] Confirm no JavaScript is left: `git ls-files server/src | grep '\.js$'` prints nothing.
+- [x] Run the checks, including `npm run build` then `npm start`.
 
 **Commit:** `refactor(server): migrate entry file and finish TypeScript migration`
 
@@ -250,6 +250,7 @@ the migration. Each should be its own small commit afterwards.
 - The client's types (`client/src/types/domain.ts`) should be compared with what the server
   really sends, for example amounts, which always arrive as text.
 - The root `README.md` lists MySQL as the database, but the project uses Postgres.
-- `sql/database.sql` on this branch is out of date and does not match the real database. The
-  corrected version is already on `develop`, so bring it in when this branch is merged.
+- **`sql/database.sql` on this branch does not run.** `npm run import` stops with a syntax error
+  (the `$ $` around the functions). The corrected version is already on `develop` and imports
+  correctly, so bring it in when this branch is merged.
 - There are no automated tests. The route check could become the first one.

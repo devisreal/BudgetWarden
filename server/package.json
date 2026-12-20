@@ -5,8 +5,8 @@
   "main": "dist/index.js",
   "scripts": {
     "start": "node dist/index.js",
-    "dev": "tsx watch src/index.js",
-    "import": "tsx src/utils/import-database.js",
+    "dev": "tsx watch src/index.ts",
+    "import": "tsx src/utils/import-database.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
