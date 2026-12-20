@@ -26,8 +26,8 @@ Work on the `refactor/server-typescript-migration` branch.
 3. **Imports keep ending in `.js`**, even inside `.ts` files
    (`import { pool } from "../db/connection.js"`). It looks odd but it is correct for Node.
 4. **Rename with `git mv`** so each file keeps its history.
-5. **Do not reformat lines you are not changing.** The server has no Prettier yet,
-   and mixing formatting into these commits makes them hard to read.
+5. **Do not reformat lines you are not changing.** Mixing formatting into these commits makes
+   them hard to read. (Prettier was added in Phase 13.)
 6. **Testing uses the Supabase database in `.env`.** The route check makes its own test user,
    only touches that user's data, and deletes the user at the end.
    **Never run `npm run import` against it: that command drops every table.**
@@ -284,9 +284,9 @@ Already done: overdue bills and subscriptions can be edited (only adding refuses
 
 ## Phase 13: Prettier and ESLint
 
-- [ ] Add both to the server, with `lint` and `format` scripts like the client's.
-- [ ] Format the code and fix what ESLint finds.
-- [ ] Run the checks. No results should change.
+- [x] Add both to the server, with `lint` and `format` scripts like the client's.
+- [x] Format the code and fix what ESLint finds.
+- [x] Run the checks. No results should change.
 
 **Commit:** `chore(server): add Prettier and ESLint`
 

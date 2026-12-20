@@ -37,7 +37,7 @@ export async function addBudgetController(req: Request, res: Response) {
   try {
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -96,7 +96,7 @@ export async function updateBudgetController(req: Request, res: Response) {
   try {
     const budgetCheck = await pool.query(
       "SELECT * FROM budgets WHERE slug = $1 AND user_id = $2",
-      [budgetSlug, userId]
+      [budgetSlug, userId],
     );
 
     if (budgetCheck.rows.length === 0) {
@@ -110,7 +110,7 @@ export async function updateBudgetController(req: Request, res: Response) {
 
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -167,7 +167,7 @@ export async function deleteBudgetController(req: Request, res: Response) {
   try {
     const budgetCheck = await pool.query(
       "SELECT * FROM budgets WHERE slug = $1 AND user_id = $2",
-      [budgetSlug, userId]
+      [budgetSlug, userId],
     );
 
     if (budgetCheck.rows.length === 0) {
@@ -175,7 +175,7 @@ export async function deleteBudgetController(req: Request, res: Response) {
     }
 
     const sql = `DELETE FROM budgets WHERE budgets.slug = $1 and user_id = $2`;
-    const result = await pool.query(sql, [budgetSlug, userId]);
+    await pool.query(sql, [budgetSlug, userId]);
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting budget:", error);

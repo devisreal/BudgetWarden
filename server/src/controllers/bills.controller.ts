@@ -47,7 +47,7 @@ export async function addBillController(req: Request, res: Response) {
   try {
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -109,7 +109,7 @@ export async function updateBillController(req: Request, res: Response) {
   try {
     const billCheck = await pool.query(
       "SELECT * FROM bills WHERE slug = $1 AND user_id = $2",
-      [billSlug, userId]
+      [billSlug, userId],
     );
 
     if (billCheck.rows.length === 0) {
@@ -123,7 +123,7 @@ export async function updateBillController(req: Request, res: Response) {
 
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -187,7 +187,7 @@ export async function deleteBillController(req: Request, res: Response) {
   try {
     const billCheck = await pool.query(
       "SELECT * FROM bills WHERE slug = $1 AND user_id = $2",
-      [billSlug, userId]
+      [billSlug, userId],
     );
 
     if (billCheck.rows.length === 0) {
@@ -195,7 +195,7 @@ export async function deleteBillController(req: Request, res: Response) {
     }
 
     const sql = `DELETE FROM bills WHERE bills.slug = $1 and user_id = $2`;
-    const result = await pool.query(sql, [billSlug, userId]);
+    await pool.query(sql, [billSlug, userId]);
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting bill:", error);

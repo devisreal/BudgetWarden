@@ -33,7 +33,7 @@ async function authorise(req: Request, res: Response, next: NextFunction) {
 
     // Move on to the next middleware function (if any), otherwise move on to the endpoint.
     next();
-  } catch (error) {
+  } catch {
     return res
       .status(401)
       .json({ message: "The authentication token is invalid" });

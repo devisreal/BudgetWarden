@@ -119,7 +119,12 @@ async function checkAuth() {
 
   await check("register: empty form", "POST", "/api/auth/register", {});
   await check("register", "POST", "/api/auth/register", newUser);
-  await check("register: same user again", "POST", "/api/auth/register", newUser);
+  await check(
+    "register: same user again",
+    "POST",
+    "/api/auth/register",
+    newUser,
+  );
 
   await check("login: empty form", "POST", "/api/auth/login", {});
   await check("login: unknown email", "POST", "/api/auth/login", {
@@ -147,16 +152,31 @@ async function checkAuth() {
     currency: "GBP",
     income: 1234.5,
   };
-  await checkLoggedIn("edit profile: empty form", "PUT", "/api/auth/profile/edit", {});
-  await checkLoggedIn("edit profile: income of 0", "PUT", "/api/auth/profile/edit", {
-    ...edited,
-    income: 0,
-  });
+  await checkLoggedIn(
+    "edit profile: empty form",
+    "PUT",
+    "/api/auth/profile/edit",
+    {},
+  );
+  await checkLoggedIn(
+    "edit profile: income of 0",
+    "PUT",
+    "/api/auth/profile/edit",
+    {
+      ...edited,
+      income: 0,
+    },
+  );
   await checkLoggedIn("edit profile", "PUT", "/api/auth/profile/edit", edited);
-  await checkLoggedIn("edit profile: new username", "PUT", "/api/auth/profile/edit", {
-    ...edited,
-    username: `${username}new`,
-  });
+  await checkLoggedIn(
+    "edit profile: new username",
+    "PUT",
+    "/api/auth/profile/edit",
+    {
+      ...edited,
+      username: `${username}new`,
+    },
+  );
   await checkLoggedIn("profile after editing", "GET", "/api/auth/profile");
 }
 
@@ -177,7 +197,13 @@ async function checkTokens() {
   }
   for (const [method, path] of protectedRoutes) {
     await check(`no token: ${method} ${path}`, method, path);
-    await check(`bad token: ${method} ${path}`, method, path, undefined, "Bearer nope");
+    await check(
+      `bad token: ${method} ${path}`,
+      method,
+      path,
+      undefined,
+      "Bearer nope",
+    );
   }
 }
 
@@ -189,7 +215,10 @@ async function checkItems(area, item, changes, moneyField, dateField) {
 
   await checkLoggedIn(`${area}: empty list`, "GET", path);
   await checkLoggedIn(`${area}: add empty form`, "POST", path, {});
-  await checkLoggedIn(`${area}: add with 0`, "POST", path, { ...item, [moneyField]: 0 });
+  await checkLoggedIn(`${area}: add with 0`, "POST", path, {
+    ...item,
+    [moneyField]: 0,
+  });
   // That adds a real item, so remove it again to start the next checks with an empty list
   const addedItems = await callLoggedIn("GET", path);
   for (const addedItem of addedItems) {
@@ -223,16 +252,31 @@ async function checkItems(area, item, changes, moneyField, dateField) {
   const slug = list[0].slug;
 
   await checkLoggedIn(`${area}: edit empty form`, "PUT", `${path}/${slug}`, {});
-  await checkLoggedIn(`${area}: edit unknown slug`, "PUT", `${path}/not-real`, item);
-  await checkLoggedIn(`${area}: edit with unknown category`, "PUT", `${path}/${slug}`, {
-    ...item,
-    category_id: 999999999,
-  });
-  if (dateField) {
-    await checkLoggedIn(`${area}: edit with past date`, "PUT", `${path}/${slug}`, {
+  await checkLoggedIn(
+    `${area}: edit unknown slug`,
+    "PUT",
+    `${path}/not-real`,
+    item,
+  );
+  await checkLoggedIn(
+    `${area}: edit with unknown category`,
+    "PUT",
+    `${path}/${slug}`,
+    {
       ...item,
-      [dateField]: "2020-01-15",
-    });
+      category_id: 999999999,
+    },
+  );
+  if (dateField) {
+    await checkLoggedIn(
+      `${area}: edit with past date`,
+      "PUT",
+      `${path}/${slug}`,
+      {
+        ...item,
+        [dateField]: "2020-01-15",
+      },
+    );
   }
   // The slug only changes when the name does, so check both
   await checkLoggedIn(`${area}: edit, same name`, "PUT", `${path}/${slug}`, {
@@ -244,9 +288,17 @@ async function checkItems(area, item, changes, moneyField, dateField) {
     ...changes,
     name: "Renamed item",
   });
-  const editedList = await checkLoggedIn(`${area}: list after editing`, "GET", path);
+  const editedList = await checkLoggedIn(
+    `${area}: list after editing`,
+    "GET",
+    path,
+  );
 
-  await checkLoggedIn(`${area}: delete unknown slug`, "DELETE", `${path}/not-real`);
+  await checkLoggedIn(
+    `${area}: delete unknown slug`,
+    "DELETE",
+    `${path}/not-real`,
+  );
 
   // Returned so that the item can be deleted at the end
   return editedList[0].slug;
@@ -264,15 +316,28 @@ async function run(db) {
   await checkAuth();
   await checkTokens();
 
-  const categories = await checkLoggedIn("categories", "GET", "/api/categories");
+  const categories = await checkLoggedIn(
+    "categories",
+    "GET",
+    "/api/categories",
+  );
   const food = categories.find((category) => category.name === "Food").id;
   const housing = categories.find((category) => category.name === "Housing").id;
 
-  await checkLoggedIn("spending: nothing paid", "GET", "/api/categories/spend-by-category");
+  await checkLoggedIn(
+    "spending: nothing paid",
+    "GET",
+    "/api/categories/spend-by-category",
+  );
 
   const billSlug = await checkItems(
     "bills",
-    { name: "Test item", category_id: food, amount: 42.5, due_date: "2099-01-15" },
+    {
+      name: "Test item",
+      category_id: food,
+      amount: 42.5,
+      due_date: "2099-01-15",
+    },
     { amount: 30, is_paid: true },
     "amount",
     "due_date",
@@ -284,7 +349,11 @@ async function run(db) {
     due_date: "2099-02-15",
     is_paid: true,
   });
-  await checkLoggedIn("spending: two paid bills", "GET", "/api/categories/spend-by-category");
+  await checkLoggedIn(
+    "spending: two paid bills",
+    "GET",
+    "/api/categories/spend-by-category",
+  );
 
   const budgetSlug = await checkItems(
     "budgets",
@@ -309,7 +378,9 @@ async function run(db) {
   // What the server's own code receives from the database. JSON turns dates
   // into text, so the replies above cannot show this.
   const columnTypes = {};
-  const userRows = await db.query("SELECT * FROM users WHERE email = $1", [email]);
+  const userRows = await db.query("SELECT * FROM users WHERE email = $1", [
+    email,
+  ]);
   const userId = userRows.rows[0].id;
   const firstRows = { users: userRows.rows[0] };
 
@@ -317,7 +388,10 @@ async function run(db) {
   firstRows.categories = categoryRows.rows[0];
 
   for (const table of ["bills", "budgets", "subscriptions"]) {
-    const { rows } = await db.query(`SELECT * FROM ${table} WHERE user_id = $1`, [userId]);
+    const { rows } = await db.query(
+      `SELECT * FROM ${table} WHERE user_id = $1`,
+      [userId],
+    );
     firstRows[table] = rows[0];
   }
 
@@ -325,14 +399,23 @@ async function run(db) {
     columnTypes[table] = {};
     for (const column of Object.keys(firstRows[table])) {
       const value = firstRows[table][column];
-      columnTypes[table][column] = value instanceof Date ? "Date" : typeof value;
+      columnTypes[table][column] =
+        value instanceof Date ? "Date" : typeof value;
     }
   }
   results["column types"] = columnTypes;
 
   await checkLoggedIn("bills: delete", "DELETE", `/api/bills/${billSlug}`);
-  await checkLoggedIn("budgets: delete", "DELETE", `/api/budgets/${budgetSlug}`);
-  await checkLoggedIn("subscriptions: delete", "DELETE", `/api/subscriptions/${subscriptionSlug}`);
+  await checkLoggedIn(
+    "budgets: delete",
+    "DELETE",
+    `/api/budgets/${budgetSlug}`,
+  );
+  await checkLoggedIn(
+    "subscriptions: delete",
+    "DELETE",
+    `/api/subscriptions/${subscriptionSlug}`,
+  );
   await checkLoggedIn("budgets: list after deleting", "GET", "/api/budgets");
 }
 
@@ -351,7 +434,9 @@ function compareResults() {
     const newResult = JSON.stringify(results[name], null, 2);
     if (oldResult !== newResult) {
       differences++;
-      console.log(`\nDIFFERENT: ${name}\nbefore: ${oldResult}\nnow: ${newResult}`);
+      console.log(
+        `\nDIFFERENT: ${name}\nbefore: ${oldResult}\nnow: ${newResult}`,
+      );
     }
   }
 

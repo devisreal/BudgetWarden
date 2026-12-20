@@ -12,7 +12,7 @@ import type { Subscription, SubscriptionForm } from "../types/domain.js";
 // straight into the SQL text, because that would let people run their own SQL.
 export async function getUserSubscriptionsController(
   req: Request,
-  res: Response
+  res: Response,
 ) {
   const user = req.token;
   try {
@@ -59,7 +59,7 @@ export async function addSubscriptionController(req: Request, res: Response) {
   try {
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -111,7 +111,7 @@ export async function addSubscriptionController(req: Request, res: Response) {
 // edit a subscription that belongs to someone else
 export async function updateSubscriptionController(
   req: Request,
-  res: Response
+  res: Response,
 ) {
   const subscriptionSlug = req.params.slug;
   const userId = req.token.id;
@@ -134,7 +134,7 @@ export async function updateSubscriptionController(
   try {
     const subscriptionCheck = await pool.query(
       "SELECT * FROM subscriptions WHERE slug = $1 AND user_id = $2",
-      [subscriptionSlug, userId]
+      [subscriptionSlug, userId],
     );
 
     if (subscriptionCheck.rows.length === 0) {
@@ -148,7 +148,7 @@ export async function updateSubscriptionController(
 
     const categoryCheck = await pool.query(
       "SELECT * FROM categories WHERE id = $1",
-      [category_id]
+      [category_id],
     );
 
     if (categoryCheck.rows.length === 0) {
@@ -211,7 +211,7 @@ export async function updateSubscriptionController(
 // Deletes a subscription, but only if it belongs to the logged in user
 export async function deleteSubscriptionController(
   req: Request,
-  res: Response
+  res: Response,
 ) {
   const subscriptionSlug = req.params.slug;
   const userId = req.token.id;
@@ -219,7 +219,7 @@ export async function deleteSubscriptionController(
   try {
     const subscriptionCheck = await pool.query(
       "SELECT * FROM subscriptions WHERE slug = $1 AND user_id = $2",
-      [subscriptionSlug, userId]
+      [subscriptionSlug, userId],
     );
 
     if (subscriptionCheck.rows.length === 0) {
@@ -227,7 +227,7 @@ export async function deleteSubscriptionController(
     }
 
     const sql = `DELETE FROM subscriptions WHERE subscriptions.slug = $1 and user_id = $2`;
-    const result = await pool.query(sql, [subscriptionSlug, userId]);
+    await pool.query(sql, [subscriptionSlug, userId]);
     res.status(204).end();
   } catch (error) {
     console.error("Error deleting subscriptions:", error);

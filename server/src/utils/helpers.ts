@@ -28,7 +28,7 @@ export function generateSlug(text: string): string {
 // Is this username or email already taken?
 export async function checkExistingUser(
   username: string,
-  email: string
+  email: string,
 ): Promise<boolean> {
   try {
     const query = `
@@ -143,7 +143,7 @@ export function validateUserForm(data: ProfileForm): ValidationResult {
 }
 
 export function validateSubscriptionsForm(
-  data: SubscriptionForm
+  data: SubscriptionForm,
 ): ValidationResult {
   let formIsValid = true;
   const errors: FormErrors = {};
