@@ -256,8 +256,8 @@ Already done: overdue bills and subscriptions can be edited (only adding refuses
 
 ## Phase 10: Clear message when settings are missing
 
-- [ ] When `DATABASE_URL` or `JWT_SECRET` is missing from `.env`, stop at startup and say which one.
-- [ ] Run the checks. No results should change.
+- [x] When `DATABASE_URL` or `JWT_SECRET` is missing from `.env`, stop at startup and say which one.
+- [x] Run the checks. No results should change.
 
 **Commit:** `feat(server): check settings at startup`
 
