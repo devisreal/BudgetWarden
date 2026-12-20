@@ -18,3 +18,13 @@ export function getDaysUntil(dateText: string) {
   const difference = date.getTime() - getStartOfToday().getTime();
   return Math.round(difference / ONE_DAY_IN_MS);
 }
+
+// Is this date in the current month (of the current year)?
+export function isThisMonth(dateText: string) {
+  const date = new Date(dateText);
+  const today = new Date();
+  return (
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear()
+  );
+}

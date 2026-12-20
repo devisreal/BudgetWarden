@@ -62,6 +62,16 @@ export type CategorySpendSummary = {
   categories: CategorySpend[];
 };
 
+export type BudgetSummary = {
+  totalBudget: number;
+  totalSpent: number;
+  totalOver: number;
+  remaining: number; // below 0 when more was spent than budgeted
+  percentageSpent: number;
+  categoryCount: number;
+  overBudgetCategories: string[];
+};
+
 export type Currency = {
   value: string;
   display: string;

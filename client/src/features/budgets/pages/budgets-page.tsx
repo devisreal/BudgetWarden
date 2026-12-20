@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { Banknote, PieChart, ShoppingBag } from "lucide-react";
 import { useContext } from "react";
 import { useOutletContext } from "react-router-dom";
@@ -5,20 +6,26 @@ import { useOutletContext } from "react-router-dom";
 import { DashboardSkeletonLoader } from "../../../components/skeleton-loader/skeleton-loaders";
 import { Card, CardContent } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
+import { formatMoney } from "../../../lib/utils";
 import type { DashboardOutletContext } from "../../../types/domain";
 import { DashboardContext } from "../../dashboard/contexts/dashboard-context";
 import { getUserCurrency } from "../../dashboard/data/options";
+import { getBudgetSummary } from "../../dashboard/data/spending";
 import BudgetCard from "../components/budget-card";
 import AddBudgetForm from "../forms/add-budget-form";
 
 export default function BudgetsPage() {
   const { userData } = useOutletContext<DashboardOutletContext>();
-  const { budgets, isBudgetsLoading } = useContext(DashboardContext);
+  const { budgets, isBudgetsLoading, categorySpend, isSpendLoading } =
+    useContext(DashboardContext);
   const userCurrency = getUserCurrency(userData.currency);
 
-  if (isBudgetsLoading) {
+  if (isBudgetsLoading || isSpendLoading) {
     return <DashboardSkeletonLoader />;
   }
+
+  const summary = getBudgetSummary(budgets, categorySpend);
+  const isOverBudget = summary.overBudgetCategories.length > 0;
 
   return (
     <main className="sm:px-4 py-6">
@@ -38,9 +45,7 @@ export default function BudgetsPage() {
         </div>
       </section>
 
-      {/* Budget Summary Cards
-          TODO: the numbers in these three cards are made-up examples. They still
-          need to be worked out from the user's real budgets and bills. */}
+      {/* Budget Summary Cards, for the current month */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-6">
         <Card>
           <CardContent className="p-6 py-0">
@@ -52,11 +57,17 @@ export default function BudgetsPage() {
             </div>
             <div className="mt-4">
               <div className="text-3xl font-bold">
-                {userCurrency.symbol}2,820
+                {userCurrency.symbol}
+                {formatMoney(summary.totalBudget)}
               </div>
               <div className="flex items-center justify-between mt-2">
-                <span className="text-xs text-gray-500">April 2025</span>
-                <span className="text-xs text-gray-500">6 categories</span>
+                <span className="text-xs text-gray-500">
+                  {format(new Date(), "MMMM yyyy")}
+                </span>
+                <span className="text-xs text-gray-500">
+                  {summary.categoryCount}{" "}
+                  {summary.categoryCount === 1 ? "category" : "categories"}
+                </span>
               </div>
             </div>
           </CardContent>
@@ -68,19 +79,35 @@ export default function BudgetsPage() {
               <div className="bg-emerald-100 p-3 rounded-full">
                 <ShoppingBag className="h-6 w-6 text-emerald-600" />
               </div>
-              <span className="text-sm text-gray-500">Spent So Far</span>
+              <span className="text-sm text-gray-500">Spent From Budgets</span>
             </div>
             <div className="mt-4">
               <div className="text-3xl font-bold">
-                {userCurrency.symbol}2,690
+                {userCurrency.symbol}
+                {formatMoney(summary.totalSpent)}
               </div>
               <div className="flex items-center justify-between mt-2">
-                <span className="text-xs text-gray-500">95% of budget</span>
-                <span className="text-xs text-emerald-600">
-                  {userCurrency.symbol}130 remaining
+                <span className="text-xs text-gray-500">
+                  {summary.percentageSpent}% of budget
                 </span>
+                {summary.remaining >= 0 ? (
+                  <span className="text-xs text-emerald-600">
+                    {userCurrency.symbol}
+                    {formatMoney(summary.remaining)} remaining
+                  </span>
+                ) : (
+                  <span className="text-xs text-red-600">
+                    {userCurrency.symbol}
+                    {/* Take the minus sign away, because we say "over" instead */}
+                    {formatMoney(Math.abs(summary.remaining))} over
+                  </span>
+                )}
               </div>
-              <Progress value={95} className="h-1.5 mt-2 bg-emerald-100" />
+              {/* The bar is full at 100, even if more than that was spent */}
+              <Progress
+                value={Math.min(summary.percentageSpent, 100)}
+                className="h-1.5 mt-2 bg-emerald-100"
+              />
             </div>
           </CardContent>
         </Card>
@@ -94,16 +121,31 @@ export default function BudgetsPage() {
               <span className="text-sm text-gray-500">Over Budget</span>
             </div>
             <div className="mt-4">
-              <div className="text-3xl font-bold">1</div>
+              <div className="text-3xl font-bold">
+                {summary.overBudgetCategories.length}
+              </div>
               <div className="flex items-center justify-between mt-2">
-                <span className="text-xs text-gray-500">category</span>
-                <span className="text-xs text-red-600">
-                  {userCurrency.symbol}50 over
+                <span className="text-xs text-gray-500">
+                  {summary.overBudgetCategories.length === 1
+                    ? "category"
+                    : "categories"}
                 </span>
+                {isOverBudget && (
+                  <span className="text-xs text-red-600">
+                    {userCurrency.symbol}
+                    {formatMoney(summary.totalOver)} over
+                  </span>
+                )}
               </div>
-              <div className="flex items-center gap-1 mt-2 p-1 bg-red-50 rounded text-xs text-red-700">
-                <span>Entertainment</span>
-              </div>
+              {isOverBudget ? (
+                <div className="mt-2 p-1 bg-red-50 rounded text-xs text-red-700">
+                  {summary.overBudgetCategories.join(", ")}
+                </div>
+              ) : (
+                <div className="mt-2 p-1 bg-emerald-50 rounded text-xs text-emerald-700">
+                  Nothing is over budget
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

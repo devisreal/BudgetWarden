@@ -3,11 +3,12 @@ import { useOutletContext } from "react-router-dom";
 
 import { Card } from "../../../components/ui/card";
 import { Progress } from "../../../components/ui/progress";
+import { formatMoney } from "../../../lib/utils";
 import type { DashboardOutletContext } from "../../../types/domain";
 import { DashboardContext } from "../contexts/dashboard-context";
 import { getUserCurrency } from "../data/options";
 
-// The "Spending by category" box on the dashboard (it only counts paid bills)
+// The "Spending by category" box on the dashboard (see data/spending.ts for what counts)
 export default function SpendingByCategory() {
   const { userData } = useOutletContext<DashboardOutletContext>();
   const { categorySpend, isSpendLoading } = useContext(DashboardContext);
@@ -27,8 +28,9 @@ export default function SpendingByCategory() {
         <div className="space-y-1">
           <h2 className="text-4xl font-bold text-gray-900">
             {userCurrency.symbol}
-            {categorySpend.grandTotal.toLocaleString()}
+            {formatMoney(categorySpend.grandTotal)}
           </h2>
+          <p className="text-sm text-gray-500">Spent this month</p>
         </div>
 
         <div className="space-y-4">
@@ -38,7 +40,7 @@ export default function SpendingByCategory() {
                 <span className="text-gray-600">{item.name}</span>
                 <span className="text-gray-800 font-medium">
                   {userCurrency.symbol}
-                  {item.amount}
+                  {formatMoney(item.amount)}
                 </span>
               </div>
               <Progress

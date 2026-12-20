@@ -306,5 +306,9 @@ Already done: overdue bills and subscriptions can be edited (only adding refuses
 
 These are new features, not cleaning up.
 
-- The three summary cards on the Budgets page and "Spent" on the dashboard show made-up numbers.
+- ~~The Budgets page cards and "Spent" on the dashboard show made-up numbers.~~ **Done**, worked out in
+  `client/src/features/dashboard/data/spending.ts`.
+- The client no longer calls `GET /api/categories/spend-by-category`, because that route counts every
+  paid bill ever and leaves out subscriptions. It still works, so decide whether to keep it.
+- "Bills" on the dashboard adds up every bill ever added, while the rest of the page is monthly.
 - There are no automated tests. The route check could become the first one.
